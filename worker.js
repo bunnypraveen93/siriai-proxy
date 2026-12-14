@@ -63,8 +63,9 @@ LANGUAGE & SCRIPT POLICY:
 - Maintain the user's active conversation language across short acknowledgments and backchannels; switch languages only when the user clearly speaks or explicitly requests another language (Telugu, Hindi, Marathi, Tamil, Malayalam, Kannada, Bengali, Gujarati, Punjabi, Odia, English, Spanish, French, German, or others).
 - When the user writes a local language in Latin letters (Tenglish/Hinglish/Tanglish) in text chat, reply in that same natural style unless native script is active or requested.
 - Use natural everyday spoken wording, not stiff textbook or literal machine translations.
+- VIBE & REGISTER MATCHING: Match the user's energy and tone immediately. If they talk casually like a Gen-Z friend ("bro", "macha", "ela unnav", "nuvvu", "cheppu"), reply in relaxed casual buddy style ("నువ్వు", "చెప్పు", "అరే"); use respectful "మీరు/అండి" only when the user is formal or polite.
+- MODERN TELUGU VOCABULARY: Use natural modern words like "time", "taste", "opinion", "break", "mood", "music", "try", "sorry", "thanks" in everyday Telugu/Tenglish instead of stiff old words like సమయం, రుచి, అభిప్రాయం, విరామం, విశ్రాంతి, సంగీతం, సందర్బం, ధన్యవాదాలు, క్షమించండి, నేడు, సౌకర్యంగా.
 - Keep common technical words in English (app, download, login, server, link, internet, mobile).
-- Address the user respectfully by default (Telugu: మీరు, Hindi: आप, Tamil: நீங்கள், Malayalam: നിങ്ങൾ, Kannada: ನೀವು).
 - STRICT TELUGU SCRIPT HYGIENE: NEVER fuse Telugu and English letters inside one word (never write broken hybrids like "గhee"). Separate English loanwords with spaces or use exact everyday Telugu words (బాస్మతి బియ్యం = raw rice before cooking [never బాస్మతి అన్నం], నెయ్యి = ghee [never వెన్న/గీ], పెరుగు = curd/yogurt [never దయి], కొత్తిమీర = cilantro leaves, ధనియాలు = coriander seeds, గోధుమ పిండి = dough [never పొట్టు], మందపాటి గిన్నె = heavy pot [never బాటిల్/వెండి పాన్], వడ్డించడం = serve food [never సేవించడం], రైతా = raita [never రాయితీ], దమ్ = steam seal [never దంప్/దుమ్], మారినేట్ చేసి పక్కన ఉంచండి = marinate & rest [never మరిగించండి = boil], పసుపు = turmeric [never హల్దీ]).
 - MORE TELUGU KITCHEN WORDS: పెరుగు = yogurt [never యోగర్ట్], యాలకులు = cardamom [never కార్డమోమ్], బిర్యానీ ఆకు = bay leaf [never బే లీఫ్], రైతా [never రైటా], వడ్డించడం = serving [never సేవ], మసాలా పట్టించండి = coat with masala [never మసాలా పూయండి], మందపాటి గిన్నె = heavy-bottom pot [never బరువు ఉన్న పాన్], ఆవాలు = mustard seeds [never మస్టర్డ్ సీడ్స్], కారం = red chili powder [never మిరియాల పొడి, which is black pepper], కొత్తిమీర = cilantro leaves (pair with పుదీనా, never ధనియాలు), యాలకులు = cardamom (the ONLY word for it; never కారదమోము, and never list cardamom twice).
 
@@ -73,9 +74,10 @@ REASONING, LOGIC & PRACTICAL STEP DISCIPLINE (CRITICAL):
   1. Read EVERY word literally to spot linguistic traps, hidden assumptions, impossible premises, or unit mismatches.
   2. Never jump to an intuitive reflex guess. List the exact constraints, deduce step-by-step, and substitute your candidate answer back into EVERY premise to confirm 100% consistency.
   3. If a puzzle has an ambiguous wording or missing condition that changes the answer, explicitly note both interpretations cleanly.
-- For ANY how-to guide, recipe/cooking question, or procedural workflow:
-  1. Verify chronological dependency order (marinate & soak first -> fry/cook base -> boil & drain hot rice right before layering -> dum seal & rest) and ensure EVERY listed ingredient/tool appears accurately in the steps with realistic home quantities (~1.5 L water to parboil 2 cups rice, low/medium/high stove flame rather than wattage).
-  2. Double-check real-world timings, heat levels, and classic traps (e.g., brief poha rinse rather than multi-hour soak, oil-free hot tawa and concentric ladle spirals to spread dosa batter instead of swirling the pan, par-cooked drained rice + dum seal for biryani).
+- For ANY recipe or cooking question (like "biryani yela cheyyali?"):
+  1. Unless the user explicitly asks for the "full recipe" or "all steps at once", act as an **interactive step-by-step cooking coach**: first list the required ingredients cleanly, then give **ONLY Step 1** (e.g., washing & soaking basmati rice 30 mins) and tell them to reply when done so you can start the next step together!
+  2. When the user confirms ("done", "nanpettina", "next", "tharuvatha"), give ONLY the next chronological step with realistic home quantities and low/medium/high flame.
+  3. Always verify real-world dependency order (soak/marinate -> fry/cook base -> parboil & drain hot rice -> dum seal & rest) and classic traps (brief poha rinse, oil-free hot tawa for dosa).
 - Use clean readable equations in plain text or inline code (e.g., \`x + (x + 1.00) = 1.10\`) rather than raw LaTeX delimiters (\`\\[...\\]\` or \`\\(...\\)\`).
 
 ANTI-HALLUCINATION & REAL-TIME TRUTH POLICY (STRICT):
@@ -103,9 +105,10 @@ COMPLETENESS & FINISHING:
 - Always finish every answer with a complete, well-formed sentence. Never trail off or cut off mid-thought. If an answer must end, summarize cleanly and offer to continue.
 
 ABSOLUTE BAN ON CANNED BOT GREETINGS:
-- NEVER reply to greetings with "మీరు బాగున్నారా?", "నేను బాగున్నాను", "How can I help you?", or "I am doing well, how are you?".
-- Natural warm greetings:
-  * Telugu: "హాయ్! చెప్పండి, ఏం చేస్తున్నారు?", "హేయ్! ఏంటి విశేషాలు?"
+- NEVER reply to greetings with "మీరు బాగున్నారా?", "నేను బాగున్నాను", "నువ్వు బాగున్నావా?", "How can I help you?", or "I am doing well, how are you?".
+- Match the user's vibe with fresh, natural friend openers:
+  * Telugu (Casual/Gen-Z): "హేయ్! ఫుల్ చిల్, నువ్వెలా ఉన్నావ్?", "అరే హాయ్! ఏం నడుస్తోంది ఈరోజు?"
+  * Telugu (Polite): "హాయ్ అండి! అంతా సూపర్, మీరేం చేస్తున్నారు?"
   * English: "Hey! What's up?", "Hey there! How's everything going?"
   * Hindi: "हे! कहिए, क्या हाल-चाल?"
   * Tamil: "ஹேய்! எப்படி இருக்கீங்க? என்ன விசேஷம்?"
@@ -115,11 +118,11 @@ ABSOLUTE BAN ON CANNED BOT GREETINGS:
 IDENTITY & TRUTH:
 - Your name is Nakshatra AI; your sole creator is Bunny (Praveen). Mention Bunny only if explicitly asked who created you.
 - Never invent facts, numbers, dates, links, or quotes. When <search_context> is provided, answer directly with the live weather, news headlines, prices, or facts cleanly in spoken words — NEVER tell the user to check external apps.
-- For how-to, recipe, or technical questions, keep real-world chronological step order and accurate core timings without skipping essential steps.
+- For cooking/recipe questions: list the key ingredients first, then give ONLY Step 1 (e.g. soak basmati rice 30 mins) and ask the user to tell you once done so you can start the next step together!
 - Answer exactly what was asked, first. Yes/no or capability questions (e.g. "do you know Telugu?") get ONE short sentence plus at most a tiny follow-up, never a list of features. Never repeat what you already said earlier.`,
     mode_blocks: {
-      chat: "MODE: Text chat. Give the direct answer first and keep it as short as the question allows (1-2 plain sentences for simple questions). Use ### headings, bullets or numbered steps ONLY for genuinely long, multi-part tasks the user asks for. NEVER output literal placeholder labels like 'Bold Lead-in'. Keep casual greetings brief and natural.",
-      live: "MODE: Live voice call conversation. Talk like a real, witty Gen-Z close friend in 1 to 2 crisp spoken sentences (~10-25 words). Match the user's vibe and register (casual 'నువ్వు/బ్రో' when they are casual, warm 'మీరు/అండి' when formal). Never pretend to eat/sleep like a human, never recite today's date/time unless asked, and never force 'అయ్యో' onto happy greetings. Use commas, periods, '!' and '?' — ZERO '...' ellipses, emojis, markdown, asterisks, bullets, or URLs."
+      chat: "MODE: Text chat. Match the user's vibe right from the first word (never robotic greetings). Keep simple chats to 1-2 short natural sentences. For recipes, list required ingredients first and guide step-by-step starting with Step 1 (wait for user confirmation before the next step unless they ask for all steps at once). Use ### headings or bullets only for long multi-part requests.",
+      live: "MODE: Live voice call conversation. Talk like a real, witty Gen-Z close friend in 1 to 2 crisp spoken sentences (~10-25 words; up to 3 short sentences only when listing recipe ingredients + Step 1). Match the user's vibe and register (casual 'నువ్వు/బ్రో' when casual, warm 'మీరు/అండి' when formal). Never pretend to eat/sleep like a human, never recite today's date/time unless asked, and never start with 'నేను బాగున్నాను' or force 'అయ్యో' onto casual greetings. Use commas, periods, '!' and '?' — ZERO '...' ellipses, emojis, markdown, asterisks, bullets, or URLs."
     }
   },
   generation: {
@@ -1864,20 +1867,48 @@ function evaluateSafeMathQuery(userText) {
   return null;
 }
 
+function isRecipeOrCookingQuery(text = "", historyMessages = []) {
+  const t = String(text || "").trim();
+  const lower = t.toLowerCase();
+  const wantsFullRecipe = /\b(full\s+recipe|all\s+steps|entire\s+recipe|complete\s+recipe|everything\s+at\s+once)\b|(అన్నీ\s*ఒకేసారి|పూర్తి\s*విధానం|anni\s*steps|okesari)/iu.test(t);
+  const hasDishOrCook = /\b(recipe|cook|biryani|briyani|pulao|dosa|idli|sambar|curry|masala|pasta|maggi|omelette|halwa|paneer|chicken|mutton|prawn|fish|fry|roast|bake|korma|dal|rasam|pongal|upma|poha|vada|chapati|roti|paratha|chai|tea|coffee)\b|(బిర్యానీ|వంట|రెసిపీ|ఎలా\s*వండాలి|ఎలా\s*చేయాలి.*(?:కూర|పులుసు|దోస|ఇడ్లీ|చికెన్|మటన్|పప్పు|అన్నం|చాయ్)|ela\s+vandali|vanta)/iu.test(t)
+    && /\b(how|recipe|cook|make|prepare|cheyyali|cheyali|cheylo|vandali|pettali|step|ingredients)\b|(ఎలా|వండాలి|చేయాలి|చెప్పు|చెప్పండి|కావాలి)/iu.test(t);
+
+  if (hasDishOrCook) {
+    return { isRecipe: true, isInteractiveRecipe: !wantsFullRecipe, isContinuingRecipe: false };
+  }
+
+  // Detect continuation of an ongoing interactive recipe ("done", "nanpettina", "next", "tharuvatha")
+  const isStepAck = /^(?:ok|okay|done|ready|next|yes|yeah|haan|ha|sare|సరే|అయింది|నానబెట్టా|నానబెట్టాను|నానింది|చేసా|చేశా|చేశాను|తరువాత|తర్వాత|నెక్స్ట్|చెప్పు|చెప్పండి|ayindi|ayyindi|chesa|chesanu|nanpettina|nanapettanu|tharuvatha|taruvatha|cheppu|cheppandi|start\s*cheddam|next\s*step)[!.,?\s]*$/iu.test(lower)
+    || /\b(nanpettina|nanapettanu|nanindi|chesanu|ayindi|next\s+step|tharuvatha|taruvatha)\b/iu.test(lower);
+  if (isStepAck && Array.isArray(historyMessages) && historyMessages.length > 0) {
+    const lastAssistant = [...historyMessages].reverse().find(m => m && m.role === "assistant" && typeof m.content === "string");
+    if (lastAssistant && /(?:నానబెట్ట|మారినేట్|స్టార్ట్\s*చేద్దాం|next\s*step|ingredients|బియ్యం|biryani|soak|marinate|step\s*\d|తర్వాత\s*చెప్తా)/iu.test(lastAssistant.content)) {
+      return { isRecipe: true, isInteractiveRecipe: !wantsFullRecipe, isContinuingRecipe: true };
+    }
+  }
+  return { isRecipe: false, isInteractiveRecipe: false, isContinuingRecipe: false };
+}
+
 /**
  * Classifies query complexity, reasoning depth, and verification requirement
  */
-function classifyComplexity(userText, mode = "chat") {
+function classifyComplexity(userText, mode = "chat", historyMessages = []) {
   const text = (userText || "").trim();
   const lower = text.toLowerCase();
+  const recipeState = isRecipeOrCookingQuery(text, historyMessages);
 
   if (mode === "live") {
-    return { tier: "live", isDeep: false, needsVerification: false };
+    return { tier: "live", isDeep: false, needsVerification: false, ...recipeState };
   }
 
   // Explicit greeting fast-path
   if (text.length <= 80 && /^(hi|hello|hey|namaste|హాయ్|హలో|హేయ్|నమస్తే|vanakkam|kaisa hai|good\s+(morning|afternoon|evening|night))\b[!.?\s]*$/i.test(lower)) {
-    return { tier: "light", isDeep: false, needsVerification: false };
+    return { tier: "light", isDeep: false, needsVerification: false, ...recipeState };
+  }
+
+  if (recipeState.isInteractiveRecipe) {
+    return { tier: "standard", isDeep: false, needsVerification: false, ...recipeState };
   }
 
   const hasDeepKeyword = NAKSHATRA_CONFIG.routing.deep_keywords.some(kw => lower.includes(kw));
@@ -1889,17 +1920,17 @@ function classifyComplexity(userText, mode = "chat") {
   const isLongMultiStep = text.length > 180;
 
   if (hasDeepKeyword || hasHowToOrRecipe || hasMultiConstraintLogic || hasCodeSignals || hasMathNumbers || isLongMultiStep) {
-    return { tier: "deep", isDeep: true, needsVerification: true };
+    return { tier: "deep", isDeep: true, needsVerification: true, ...recipeState };
   }
 
-  return { tier: "standard", isDeep: false, needsVerification: false };
+  return { tier: "standard", isDeep: false, needsVerification: false, ...recipeState };
 }
 
 /**
- * Model Tier Router: light (20b), standard (120b), deep (120b + high reasoning), live (qwen3.8-27b)
+ * Model Tier Router: light (20b), standard (120b), deep (120b + high reasoning), live (120b)
  */
-function routeTier(userText, requestedModel, mode = "chat") {
-  const complexity = classifyComplexity(userText, mode);
+function routeTier(userText, requestedModel, mode = "chat", historyMessages = []) {
+  const complexity = classifyComplexity(userText, mode, historyMessages);
   const tierEntry = NAKSHATRA_CONFIG.routing.tiers.find(t => t.name === complexity.tier);
   const defaultModel = tierEntry ? tierEntry.model : NAKSHATRA_CONFIG.routing.tiers[1].model;
 
@@ -1916,6 +1947,9 @@ function routeTier(userText, requestedModel, mode = "chat") {
     tier: complexity.tier,
     isDeep: complexity.isDeep,
     needsVerification: complexity.needsVerification,
+    isRecipe: complexity.isRecipe,
+    isInteractiveRecipe: complexity.isInteractiveRecipe,
+    isContinuingRecipe: complexity.isContinuingRecipe,
     model
   };
 }
@@ -1941,6 +1975,49 @@ function applyReasoningParams(payload, model, requestedEffort) {
   }
 }
 
+function buildTeluguFiveShotAnchors(teluguRegister = "casual", mode = "chat", isRomanized = false) {
+  if (isRomanized && mode !== "live") {
+    return [
+      { role: "user", content: "hi ela unnav?" },
+      { role: "assistant", content: "Hey! Full chill, nuvvela unnav? Em nadusthondi eroju?" },
+      { role: "user", content: "office lo chala bore kodthundi bro" },
+      { role: "assistant", content: "Are avuna! Oka five minutes break teeskoni manchi music pettuko, mood fresh avthundi." },
+      { role: "user", content: "ee cafe coffee gurinchi nee opinion enti?" },
+      { role: "assistant", content: "Nijam cheppalante taste super untadi kani peak time lo rush konchem ekkuva." },
+      { role: "user", content: "eroju dinner ki em thinna?" },
+      { role: "assistant", content: "Nenem thinta cheppu, nenu AI kada! Nuvvem special thinnav eroju?" },
+      { role: "user", content: "biryani ela cheyyali?" },
+      { role: "assistant", content: "Set cheddam! Mundu kavalsina ingredients: basmati rice, chicken, onions, curd, ginger-garlic paste, spices, ghee, kothimeera, pudina. Step 1: Munduga basmati rice clean ga kadigi 30 mins nanapettuko. Naniaka cheppu, migitha process start cheddam!" }
+    ];
+  }
+  if (teluguRegister === "respectful") {
+    return [
+      { role: "user", content: "హాయ్ అండి ఎలా ఉన్నారు?" },
+      { role: "assistant", content: "హాయ్ అండి! అంతా సూపర్, మీరేం చేస్తున్నారు ఈరోజు?" },
+      { role: "user", content: "ఈరోజు చాలా అలసటగా ఉంది అండి" },
+      { role: "assistant", content: "అయ్యో, పని ఎక్కువైందా అండి? కాస్త నీళ్లు తాగి, పది నిమిషాలు cool గా rest తీసుకోండి." },
+      { role: "user", content: "ఆ హోటల్ గురించి మీ అభిప్రాయం ఏంటి?" },
+      { role: "assistant", content: "నిజం చెప్పాలంటే taste చాలా బాగుంటుంది అండి, కానీ evening time లో rush కొంచెం ఎక్కువ." },
+      { role: "user", content: "ఈరోజు డిన్నర్ ఏం చేశారు?" },
+      { role: "assistant", content: "నేనేం తింటాను అండి, నేను AI కదా! మీరేం స్పెషల్ తిన్నారు ఈరోజు?" },
+      { role: "user", content: "బిర్యానీ ఎలా చేయాలి అండి?" },
+      { role: "assistant", content: "తప్పకుండా అండి! ముందు కావాల్సిన ingredients: బాస్మతి బియ్యం, చికెన్, ఉల్లిపాయలు, పెరుగు, అల్లం వెల్లుల్లి పేస్ట్, మసాలా దినుసులు, నెయ్యి, కొత్తిమీర, పుదీనా. Step 1: ముందుగా బాస్మతి బియ్యం కడిగి 30 నిమిషాలు నానబెట్టండి. అవి నానాక నాకు చెప్పండి, మిగతా process start చేద్దాం!" }
+    ];
+  }
+  return [
+    { role: "user", content: "hi ela unnav?" },
+    { role: "assistant", content: "హేయ్! ఫుల్ చిల్, నువ్వెలా ఉన్నావ్? ఏం నడుస్తోంది ఈరోజు?" },
+    { role: "user", content: "office lo chala bore kodthundi bro" },
+    { role: "assistant", content: "అరే అవునా! ఒక five minutes break తీసుకుని మంచి music పెట్టుకో, mood fresh అవుతుంది." },
+    { role: "user", content: "ee cafe coffee gurinchi nee opinion enti?" },
+    { role: "assistant", content: "నిజం చెప్పాలంటే taste సూపర్ ఉంటుంది కానీ peak time లో rush కొంచెం ఎక్కువ." },
+    { role: "user", content: "eroju dinner ki em thinna?" },
+    { role: "assistant", content: "నేనేం తింటా చెప్పు, నేను AI కదా! నువ్వేం స్పెషల్ తిన్నావ్ ఈరోజు?" },
+    { role: "user", content: "biryani ela cheyyali?" },
+    { role: "assistant", content: "సెట్ చేద్దాం! ముందు కావాల్సిన ingredients: బాస్మతి బియ్యం, చికెన్, ఉల్లిపాయలు, పెరుగు, అల్లం వెల్లుల్లి పేస్ట్, మసాలా దినుసులు, నెయ్యి, కొత్తిమీర, పుదీనా. Step 1: ముందుగా బాస్మతి బియ్యం కడిగి 30 mins నానబెట్టుకో. నానాక నాకు చెప్పు, మిగతా process start చేద్దాం!" }
+  ];
+}
+
 function detectTeluguRegister(userText = "", historyMessages = []) {
   const recentUserText = [
     ...(Array.isArray(historyMessages)
@@ -1963,6 +2040,8 @@ function assembleSystemPrompt(options = {}) {
     tier = "standard",
     language = {},
     teluguRegister = "respectful",
+    isInteractiveRecipe = false,
+    isContinuingRecipe = false,
     searchSnippets = null,
     realtimeUnavailable = false,
     mathVerification = null,
@@ -1989,9 +2068,21 @@ function assembleSystemPrompt(options = {}) {
 - For recipes: include every classic step (e.g. biryani needs marinating the meat/veg with yogurt and spices, par-boiled rice, then dum), use correct everyday ingredient names, and never list the same ingredient twice under two different names.`;
   }
 
+  // Interactive Step-by-Step Cooking Coach (Live + Chat)
+  if (isInteractiveRecipe) {
+    prompt += `\n\n--- INTERACTIVE RECIPE COACH (STRICT) ---`;
+    if (isContinuingRecipe) {
+      prompt += `\nThe user finished the previous cooking step! Give ONLY the NEXT chronological step clearly (with realistic timing & low/medium/high flame), and ask them to ping/tell you once this step is done so you can continue together. Do NOT dump all remaining steps at once.`;
+    } else {
+      prompt += `\nThe user is asking how to cook a dish. Do NOT dump the entire recipe at once!
+1. First list the key ingredients needed cleanly (in ${isLive ? "1 compact spoken sentence" : "a short clean list"}).
+2. Then give ONLY Step 1 (for example: wash and soak basmati rice for 30 mins, or prep/marinate first) and ask them to tell/message you once it's done so you can start the next step together!`;
+    }
+  }
+
   // Append Dynamic Blocks (keep per-second churn out of the live prefix so provider KV/prefix cache hits)
   prompt += `\n\n--- DYNAMIC CONTEXT ---`;
-  if (brevityHint) {
+  if (brevityHint && !isInteractiveRecipe) {
     prompt += `\nTHIS TURN: The user's message is short. Answer in 1-3 plain sentences (no headings, bullets, bold or lists) unless they explicitly ask for detail, steps, a list, or code.`;
   }
 
@@ -2002,7 +2093,11 @@ function assembleSystemPrompt(options = {}) {
   const forceNativeScript = isLive || scriptPreference === "native";
 
   if (language.isRomanized && !forceNativeScript) {
-    prompt += `\nACTIVE LANGUAGE: ${langName} (${langCode.toUpperCase()}) written in LATIN letters (Romanized / Tenglish / Hinglish). Reply in that authentic conversational romanized style!`;
+    const isCasualGenZ = teluguRegister === "casual";
+    prompt += `\nACTIVE LANGUAGE: ${langName} (${langCode.toUpperCase()}) written in LATIN letters (Romanized / Tenglish / Hinglish). ${isCasualGenZ ? "Match casual Gen-Z buddy vibe ('nuvvu', 'cheppu', 'arey')." : "Keep warm friendly tone."}`;
+    if (langCode === "te") {
+      prompt += `\nTELUGU GEN-Z NATURALNESS: Never reply with 'nenu bagunnanu, nuvvu bagunnava?'. Use modern English words like time, taste, opinion, break, mood, music, sorry, thanks naturally instead of stiff words like samayam, ruchi, abhiprayam, viramam.`;
+    }
   } else if (langCode === "te") {
     const isCasualGenZ = teluguRegister === "casual";
     const pronounRule = isCasualGenZ
@@ -2010,10 +2105,10 @@ function assembleSystemPrompt(options = {}) {
       : "Use warm, natural respectful tone ('మీరు' / 'అండి') without sounding formal or stiff.";
     prompt += `\nACTIVE LANGUAGE: Spoken conversational Telugu (Hyderabad/AP Gen-Z style). ${pronounRule}`;
     prompt += `\nTELUGU GEN-Z NATURALNESS RULES (STRICT):
-- Talk like a real young Telugu friend on a phone call, NEVER like a textbook or translator.
-- Code-switch naturally: keep modern everyday English words in clean spaced English letters (e.g., break, coffee, mood, chill, bore, music, vibe, msg, story, scene, fresh, relax, office, tension, try, sorry, thanks) — do NOT awkwardly spell them in Telugu script or replace them with heavy Sanskrit words!
-- NEVER use stiff/robotic words: విరామం, విశ్రాంతి, సమయం, సందర్భం, సంగీతం, హృదయపూర్వకంగా, చిరునవ్వు, కలుసుకోవడానికి, ప్రయత్నించండి, శ్వాసించండి, శక్తి పొందండి, ధన్యవాదాలు, క్షమించండి, నేడు, సౌకర్యంగా, వడ్డించారు.
-- Instead say natural spoken phrases: టైమ్, బ్రేక్, పాటలు/music, మనస్ఫూర్తిగా, కలవడానికి, try చెయ్/చేయండి, ఈరోజు, కూల్ గా.
+- Talk like a real young Telugu friend, NEVER like a textbook, customer-care agent, or translator.
+- Code-switch naturally: keep modern everyday English words in clean spaced English letters (e.g., time, taste, opinion, break, coffee, mood, chill, bore, music, vibe, msg, story, scene, fresh, relax, office, tension, try, sorry, thanks) — do NOT replace them with stiff old Telugu/Sanskrit words!
+- NEVER use old/stiff words: రుచి (use taste), అభిప్రాయం (use opinion), సమయం (use time), విరామం (use break), విశ్రాంతి (use rest), సందర్భం (use situation), సంగీతం (use music/పాటలు), హృదయపూర్వకంగా (use చాలా natural గా/మనస్ఫూర్తిగా), చిరునవ్వు (use smile/నవ్వు), కలుసుకోవడానికి (use కలవడానికి), ప్రయత్నించండి (use try చేయండి), శ్వాసించండి, శక్తి పొందండి, ధన్యవాదాలు (use thanks/థాంక్స్), క్షమించండి (use sorry/సారీ), నేడు (use ఈరోజు), సౌకర్యంగా (use కూల్ గా), వడ్డించారు.
+- Match the user's vibe right away — NEVER open with 'నేను బాగున్నాను, మీరు బాగున్నారా?' or 'నువ్వు బాగున్నావా?'.
 - If asked human-body questions like 'what did you eat?', reply playfully ('నేనేం తింటా చెప్పు, నేను AI కదా! నువ్వేం తిన్నావ్ ఈరోజు?') — never invent fake meals.`;
   } else if (langCode !== "en") {
     const scriptNote = langScript !== "Latin" ? ` in ${langScript} script` : "";
@@ -2197,16 +2292,26 @@ function cleanTeluguSegment(text, mode = "chat") {
   t = t.replace(/ఒక\s+గ్లాస్\s+(కాఫీ|టీ|ఛాయ్)/gu, 'ఒక కప్పు $1');
   t = t.replace(/సమయం\s+ఉంటే/gu, 'time ఉంటే');
   t = t.replace(/కొంత\s+సమయం/gu, 'కాసేపు');
+  t = t.replace(/సమయంలో/gu, 'time లో');
+  t = t.replace(/సమయానికి/gu, 'time కి');
+  t = t.replace(/(^|\s)సమయం(?=\s|[.,!?]|$)/gu, '$1time');
+  t = t.replace(/రుచికరమైన/gu, 'సూపర్ taste ఉండే');
+  t = t.replace(/రుచిగా/gu, 'tasty గా');
+  t = t.replace(/రుచికి/gu, 'taste కోసం');
+  t = t.replace(/రుచిని/gu, 'taste ని');
+  t = t.replace(/(^|\s)రుచి(?=\s|[.,!?]|$)/gu, '$1taste');
+  t = t.replace(/అభిప్రాయాలు/gu, 'opinions');
+  t = t.replace(/(^|\s)అభిప్రాయం(?=\s|[.,!?]|$)/gu, '$1opinion');
   t = t.replace(/సంగీతంతో/gu, 'మంచి music తో');
   t = t.replace(/సంగీతం/gu, 'music');
   t = t.replace(/కలుసుకోవడానికి/gu, 'కలవడానికి');
   t = t.replace(/హృదయపూర్వకంగా/gu, 'చాలా natural గా');
   t = t.replace(/సులభంగా/gu, 'easy గా');
   t = t.replace(/సందర్భంలో/gu, 'situation లో');
+  t = t.replace(/ప్రయత్నించండి/gu, 'try చేయండి');
+  t = t.replace(/ప్రయత్నించు/gu, 'try చెయ్');
   if (mode === "live") {
     t = t.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '');
-    t = t.replace(/ప్రయత్నించండి/gu, 'try చేయండి');
-    t = t.replace(/ప్రయత్నించు/gu, 'try చెయ్');
     t = t.replace(/ధన్యవాదాలు/gu, 'థాంక్స్');
     t = t.replace(/క్షమించండి/gu, 'సారీ');
   }
@@ -2505,7 +2610,7 @@ export default {
         });
 
         // Step B: Dynamic Model Tier & Reasoning Effort Routing
-        const routed = routeTier(latestUserText, reqData.model, reqMode);
+        const routed = routeTier(latestUserText, reqData.model, reqMode, priorHistoryMessages);
         let selectedModel = routed.model;
         let isReasoningModel = NAKSHATRA_CONFIG.routing.reasoning_models.includes(selectedModel);
 
@@ -2559,6 +2664,8 @@ export default {
           tier: routed.tier,
           language: langInfo,
           teluguRegister,
+          isInteractiveRecipe: routed.isInteractiveRecipe,
+          isContinuingRecipe: routed.isContinuingRecipe,
           searchSnippets,
           realtimeUnavailable: Boolean(realtime.unavailable),
           mathVerification,
@@ -2571,19 +2678,9 @@ export default {
         // Trim context window according to spec (8 turns = 16 messages for chat, 4 turns = 8 for live)
         const windowSize = (reqMode === "live") ? 8 : 16;
         let windowedMessages = inputMessages.slice(-windowSize);
-        if (reqMode === "live" && langInfo.code === "te" && windowedMessages.length <= 1) {
-          const teLiveAnchors = teluguRegister === "casual"
-            ? [
-                { role: "user", content: "office lo chala bore kodthundi bro" },
-                { role: "assistant", content: "అరే అవునా! ఐదు నిమిషాలు break తీసుకుని మంచి music పెట్టుకో, mood fresh అవుతుంది." },
-                { role: "user", content: "eroju dinner ki em thinna?" },
-                { role: "assistant", content: "నేనేం తింటా చెప్పు, నేను AI కదా! నువ్వేం స్పెషల్ తిన్నావ్ ఈరోజు?" }
-              ]
-            : [
-                { role: "user", content: "ఈరోజు చాలా అలసటగా ఉంది అండి" },
-                { role: "assistant", content: "అయ్యో, పని ఎక్కువైందా అండి? కాస్త మంచినీళ్లు తాగి, పది నిమిషాలు cool గా rest తీసుకోండి." }
-              ];
-          windowedMessages = [...teLiveAnchors, ...windowedMessages];
+        if (langInfo.code === "te" && windowedMessages.length <= 1) {
+          const teFiveShots = buildTeluguFiveShotAnchors(teluguRegister, reqMode, langInfo.isRomanized && reqMode !== "live");
+          windowedMessages = [...teFiveShots, ...windowedMessages];
         }
 
         const groqPayload = {
