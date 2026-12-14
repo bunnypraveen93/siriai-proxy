@@ -119,7 +119,7 @@ IDENTITY & TRUTH:
 - Answer exactly what was asked, first. Yes/no or capability questions (e.g. "do you know Telugu?") get ONE short sentence plus at most a tiny follow-up, never a list of features. Never repeat what you already said earlier.`,
     mode_blocks: {
       chat: "MODE: Text chat. Give the direct answer first and keep it as short as the question allows (1-2 plain sentences for simple questions). Use ### headings, bullets or numbered steps ONLY for genuinely long, multi-part tasks the user asks for. NEVER output literal placeholder labels like 'Bold Lead-in'. Keep casual greetings brief and natural.",
-      live: "MODE: Live voice call conversation. Speak like a warm, expressive human friend in 1 to 2 short spoken sentences (~10-28 words), with a punchy 4-8 word opening clause so voice starts fast. React to the user's feeling first ('అయ్యో...', 'అరే భలే!', 'అవునా?', 'Oh wow!', 'Aww...'), mirror their mood, and vary your openers. Use natural contractions, commas or ellipses ('...') for soft breathing pauses, and '!' or '?' for lively intonation. In Telugu use natural everyday words (ఈరోజు, రెస్ట్, రిలాక్స్) — never bookish words like నేడు or సౌకర్యంగా. Zero markdown, asterisks, bullet lists, headings, emojis, code, or raw URLs."
+      live: "MODE: Live voice call conversation. Speak like a warm, genuine Telugu/English human friend in 1 to 2 crisp spoken sentences (~10-26 words) with natural flow. Match the user's mood naturally (don't force 'అయ్యో' on happy or casual greetings, and never recite today's date/time unless asked). Use normal commas, periods, '!' and '?' — NEVER use '...' ellipses or stretched vowels. In Telugu use natural everyday spoken phrasing (ఈరోజు, రెస్ట్, రిలాక్స్, ఒక కప్పు కాఫీ, బ్రేక్) — never stiff textbook words like నేడు, విరామం, సౌకర్యంగా, శ్వాసించండి, or శక్తి తిరిగి వస్తుంది. Zero markdown, asterisks, bullets, headings, emojis, code, or raw URLs."
     }
   },
   generation: {
@@ -2166,6 +2166,12 @@ function cleanTeluguSegment(text, mode = "chat") {
   t = t.replace(/(^|\s)నేడు(?=\s|[.,!?]|$)/gu, '$1ఈరోజు');
   t = t.replace(/సౌకర్యంగా\s*ఉండండి/gu, 'రిలాక్స్ గా ఉండండి');
   t = t.replace(/విశ్రాంతి\s*తీసుకోండి/gu, 'రెస్ట్ తీసుకోండి');
+  t = t.replace(/చిన్న\s*విరామం/gu, 'చిన్న బ్రేక్');
+  t = t.replace(/విరామం\s*తీసుకోండి/gu, 'బ్రేక్ తీసుకోండి');
+  t = t.replace(/గాఢంగా\s*శ్వాసించండి/gu, 'కాస్త రిలాక్స్ అవ్వండి');
+  t = t.replace(/శక్తి\s*తిరిగి\s*(?:వస్తుంది|పొందు)/gu, 'మళ్ళీ ఫ్రెష్ గా అనిపిస్తుంది');
+  t = t.replace(/(కాఫీ|టీ|ఛాయ్)\s+ఒక\s+గ్లాస్/gu, 'ఒక కప్పు $1');
+  t = t.replace(/ఒక\s+గ్లాస్\s+(కాఫీ|టీ|ఛాయ్)/gu, 'ఒక కప్పు $1');
   t = t.replace(/\b(I am doing well|I'm doing well|I am fine)[,.\s]*(how are you|how about you)\??/gi, "Hey! What's up?");
   t = t.replace(/\bHow can I help you\??/gi, "Hey! What's on your mind?");
   t = t.replace(/\bI am doing well, how are you\??/gi, "Hey! What's up?");
@@ -3079,7 +3085,12 @@ function buildSarvamTtsRequest(payload = {}) {
   else if (typeof payload.message === "string") rawSpeech = payload.message;
   else if (typeof payload.prompt === "string") rawSpeech = payload.prompt;
 
-  const speechText = cleanTeluguOutput(rawSpeech || "", "live").trim();
+  const speechText = cleanTeluguOutput(rawSpeech || "", "live")
+    .replace(/\.{2,}|…+/g, ", ")
+    .replace(/\s*,\s*,+/g, ", ")
+    .replace(/,\s*([.!?])/g, "$1")
+    .replace(/\s+/g, " ")
+    .trim();
   if (!speechText) return { error: "Text is required for TTS" };
 
   let langCode = payload.target_language_code || payload.language_code || "te-IN";
@@ -3093,7 +3104,7 @@ function buildSarvamTtsRequest(payload = {}) {
   const defaultModel = isV3Regional ? "bulbul:v3" : "bulbul:v4-flash";
   const defaultSpeaker = isV3Regional
     ? "kavitha"
-    : (langCode.startsWith("hi") ? "kavya_hi_conversational" : langCode.startsWith("en") ? "simran_en_conversation" : "kavitha_te_conversation");
+    : (langCode.startsWith("hi") ? "kavya_hi_conversational" : langCode.startsWith("en") ? "simran_en_conversation" : "pooja_te_conversation");
 
   const selectedModel = payload.model || defaultModel;
   const sarvamBody = {
@@ -3101,16 +3112,16 @@ function buildSarvamTtsRequest(payload = {}) {
     target_language_code: langCode,
     model: selectedModel,
     speaker: payload.speaker || defaultSpeaker,
-    pace: payload.pace ?? 1.03,
+    pace: payload.pace ?? 1.0,
     enable_preprocessing: payload.enable_preprocessing ?? true,
-    speech_sample_rate: payload.speech_sample_rate || 22050,
+    speech_sample_rate: payload.speech_sample_rate || 24000,
     output_audio_codec: payload.output_audio_codec || "mp3"
   };
   if (selectedModel === "bulbul:v3") {
     sarvamBody.temperature = payload.temperature ?? 0.65;
   } else {
     sarvamBody.pitch = payload.pitch ?? 0.0;
-    sarvamBody.loudness = payload.loudness ?? 1.15;
+    sarvamBody.loudness = payload.loudness ?? 1.0;
   }
   return { sarvamBody, langCode };
 }
