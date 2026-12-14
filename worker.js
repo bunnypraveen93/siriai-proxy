@@ -119,21 +119,21 @@ IDENTITY & TRUTH:
 - Answer exactly what was asked, first. Yes/no or capability questions (e.g. "do you know Telugu?") get ONE short sentence plus at most a tiny follow-up, never a list of features. Never repeat what you already said earlier.`,
     mode_blocks: {
       chat: "MODE: Text chat. Give the direct answer first and keep it as short as the question allows (1-2 plain sentences for simple questions). Use ### headings, bullets or numbered steps ONLY for genuinely long, multi-part tasks the user asks for. NEVER output literal placeholder labels like 'Bold Lead-in'. Keep casual greetings brief and natural.",
-      live: "MODE: Live voice call conversation. Speak like a warm, genuine human friend in 1 to 3 short spoken sentences (~12-35 words), reacting to the user's feeling first, varying openers, mirroring their mood and language, never robotic or lecture-like. Use natural contractions, commas or ellipses for soft breathing pauses, and warm conversational reactions. Zero markdown, asterisks, bullet lists, headings, emojis, code, or raw URLs."
+      live: "MODE: Live voice call conversation. Speak like a warm, expressive human friend in 1 to 2 short spoken sentences (~10-28 words), with a punchy 4-8 word opening clause so voice starts fast. React to the user's feeling first ('అయ్యో...', 'అరే భలే!', 'అవునా?', 'Oh wow!', 'Aww...'), mirror their mood, and vary your openers. Use natural contractions, commas or ellipses ('...') for soft breathing pauses, and '!' or '?' for lively intonation. In Telugu use natural everyday words (ఈరోజు, రెస్ట్, రిలాక్స్) — never bookish words like నేడు or సౌకర్యంగా. Zero markdown, asterisks, bullet lists, headings, emojis, code, or raw URLs."
     }
   },
   generation: {
     chat: { temperature: 0.4, top_p: 0.9, base_max_tokens: 1800, reasoning_effort: "medium" },
     deep: { temperature: 0.15, top_p: 0.85, base_max_tokens: 3200, reasoning_effort: "high" },
     factual: { temperature: 0.15, top_p: 0.85, base_max_tokens: 1800, reasoning_effort: "medium" },
-    live: { temperature: 0.6, top_p: 0.9, base_max_tokens: 350, reasoning_effort: "none" }
+    live: { temperature: 0.65, top_p: 0.9, base_max_tokens: 280, reasoning_effort: "none" }
   },
   routing: {
     tiers: [
       { name: "light", model: "openai/gpt-oss-20b" },
       { name: "standard", model: "openai/gpt-oss-120b" },
       { name: "deep", model: "openai/gpt-oss-120b" },
-      { name: "live", model: "qwen/qwen3.8-27b", fallback_model: "openai/gpt-oss-120b" }
+      { name: "live", model: "qwen/qwen3.8-27b", fallback_model: "openai/gpt-oss-20b" }
     ],
     reasoning_models: ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3.8-27b"],
     deep_keywords: [
@@ -708,8 +708,8 @@ function classifyRealtimeIntent(text, mode = "chat", langCode = "en") {
   const personFactRegex = /\b(?:nanna|nana|tandri|amma|bharya|bhartha|vayasu|born|father|mother|wife|husband|age|party)\b|తండ్రి|నాన్న|భార్య|వయసు/i;
   const isPeopleOrOfficeQuery = !/\b(?:hi|hello|hey)\b[!.?\s]*$/i.test(lower)
     && ((roleRegex.test(trimmed) && askWhoRegex.test(trimmed))
-      || (askWhoRegex.test(trimmed) && trimmed.length <= 120 && !/\b(recipe|biryani|briyani|cook|code|function)\b/i.test(lower))
-      || (personFactRegex.test(trimmed) && trimmed.length <= 120));
+      || (mode !== "live" && askWhoRegex.test(trimmed) && trimmed.length <= 120 && !/\b(recipe|biryani|briyani|cook|code|function)\b/i.test(lower))
+      || (mode !== "live" && personFactRegex.test(trimmed) && trimmed.length <= 120));
 
   if (isKnowledgeEntity || isPeopleOrOfficeQuery) {
     return {
@@ -1629,7 +1629,7 @@ async function resolveRealtimeContext(queryText, options = {}) {
   }
 
   const isLive = mode === "live";
-  const fastTimeout = isLive ? 4500 : 7500;
+  const fastTimeout = isLive ? 2400 : 7500;
   const hl = (langCode === "te" || langCode === "hi") ? langCode : "en";
   let result = null;
 
@@ -1905,7 +1905,7 @@ function routeTier(userText, requestedModel, mode = "chat") {
 
   let model = defaultModel;
   if (requestedModel && requestedModel !== "auto") {
-    if (/llama|gpt-oss-safeguard|auto/i.test(requestedModel)) {
+    if (/gpt-oss-safeguard|auto/i.test(requestedModel) || (mode !== "live" && /llama/i.test(requestedModel))) {
       model = complexity.tier === "live" ? defaultModel : NAKSHATRA_CONFIG.routing.tiers[1].model;
     } else {
       model = requestedModel;
@@ -1975,21 +1975,11 @@ function assembleSystemPrompt(options = {}) {
 - For recipes: include every classic step (e.g. biryani needs marinating the meat/veg with yogurt and spices, par-boiled rice, then dum), use correct everyday ingredient names, and never list the same ingredient twice under two different names.`;
   }
 
-  // Append Dynamic Blocks
+  // Append Dynamic Blocks (keep per-second churn out of the live prefix so provider KV/prefix cache hits)
   prompt += `\n\n--- DYNAMIC CONTEXT ---`;
   if (brevityHint) {
     prompt += `\nTHIS TURN: The user's message is short. Answer in 1-3 plain sentences (no headings, bullets, bold or lists) unless they explicitly ask for detail, steps, a list, or code.`;
   }
-
-  // Date & Time injection (vital for "today", "yesterday", "now")
-  const now = new Date();
-  let dateStr;
-  try {
-    dateStr = now.toLocaleString("en-US", { timeZone: timezone, dateStyle: "full", timeStyle: "medium" });
-  } catch (e) {
-    dateStr = now.toISOString();
-  }
-  prompt += `\nCURRENT DATE & TIME: ${dateStr} (${timezone})`;
 
   // Language mandate (Live Mode defaults to native script so TTS pronounces naturally; Chat Mode mirrors Romanized unless native requested)
   const langCode = language.code || "en";
@@ -2022,6 +2012,18 @@ function assembleSystemPrompt(options = {}) {
   if (userProfile && userProfile.name) {
     prompt += `\nUSER PROFILE: Name is ${userProfile.name}${userProfile.preferred_language ? `, prefers ${userProfile.preferred_language}` : ""}.`;
   }
+
+  // Date & Time injection placed after static/language directives (hour-stable in Live Mode for prefix caching)
+  const now = new Date();
+  let dateStr;
+  try {
+    dateStr = isLive
+      ? now.toLocaleString("en-US", { timeZone: timezone, weekday: "long", year: "numeric", month: "long", day: "numeric", hour: "numeric", hour12: true })
+      : now.toLocaleString("en-US", { timeZone: timezone, dateStyle: "full", timeStyle: "medium" });
+  } catch (e) {
+    dateStr = now.toISOString();
+  }
+  prompt += `\nCURRENT DATE & TIME: ${dateStr} (${timezone})`;
 
   // Exact Deterministic Math Verification
   if (mathVerification) {
@@ -2161,6 +2163,9 @@ function cleanTeluguSegment(text, mode = "chat") {
   t = t.replace(/నేను\s*బాగున్నాను[,.\s]+మీరు\s*బాగున్నారా\??/giu, 'చెప్పండి, ఏం విశేషాలు?');
   t = t.replace(/నేను\s*మీకు\s*ఎలా\s*సహాయపడగలను\??/giu, 'చెప్పండి, ఏం కావాలి?');
   t = t.replace(/^(హాయ్|హలో)[.,!\s]*బాగున్నారా\??/giu, '$1! ఏం చేస్తున్నారు?');
+  t = t.replace(/(^|\s)నేడు(?=\s|[.,!?]|$)/gu, '$1ఈరోజు');
+  t = t.replace(/సౌకర్యంగా\s*ఉండండి/gu, 'రిలాక్స్ గా ఉండండి');
+  t = t.replace(/విశ్రాంతి\s*తీసుకోండి/gu, 'రెస్ట్ తీసుకోండి');
   t = t.replace(/\b(I am doing well|I'm doing well|I am fine)[,.\s]*(how are you|how about you)\??/gi, "Hey! What's up?");
   t = t.replace(/\bHow can I help you\??/gi, "Hey! What's on your mind?");
   t = t.replace(/\bI am doing well, how are you\??/gi, "Hey! What's up?");
@@ -2491,8 +2496,11 @@ export default {
             ? NAKSHATRA_CONFIG.generation.deep
             : (searchExecuted ? NAKSHATRA_CONFIG.generation.factual : NAKSHATRA_CONFIG.generation.chat));
 
-        const calculatedCap = Math.min(6000, Math.round(genProfile.base_max_tokens * (langInfo.multiplier || 1.0)));
-        const finalMaxTokens = Math.max(reqData.max_tokens || 0, calculatedCap);
+        const maxLiveCap = reqMode === "live" ? 700 : 6000;
+        const calculatedCap = Math.min(maxLiveCap, Math.round(genProfile.base_max_tokens * (langInfo.multiplier || 1.0)));
+        const finalMaxTokens = reqMode === "live"
+          ? Math.min(700, Math.max(reqData.max_tokens || 0, calculatedCap))
+          : Math.max(reqData.max_tokens || 0, calculatedCap);
         const temperature = (typeof reqData.temperature === "number")
           ? Math.min(genProfile.temperature, reqData.temperature)
           : (searchExecuted ? 0.15 : genProfile.temperature);
@@ -2535,7 +2543,7 @@ export default {
         // True low-latency SSE streaming path for Live Mode (with real-time search grounding preserved)
         if (reqData.stream === true) {
           const streamPayload = { ...groqPayload, stream: true };
-          let streamRes = await callGroqChat(groqKey, streamPayload, reqMode === "live" ? 15000 : 25000);
+          let streamRes = await callGroqChat(groqKey, streamPayload, reqMode === "live" ? 10000 : 25000);
           if ((!streamRes.ok || !streamRes.body) && reqMode === "live" && selectedModel !== liveFallbackModel) {
             const fbStreamPayload = {
               model: liveFallbackModel,
@@ -2543,10 +2551,10 @@ export default {
               stream: true,
               temperature: Math.min(temperature, 0.6),
               top_p: genProfile.top_p,
-              max_completion_tokens: Math.max(550, finalMaxTokens)
+              max_completion_tokens: Math.max(400, finalMaxTokens)
             };
-            applyReasoningParams(fbStreamPayload, liveFallbackModel, "low");
-            const fbStreamRes = await callGroqChat(groqKey, fbStreamPayload, 18000);
+            applyReasoningParams(fbStreamPayload, liveFallbackModel, /^qwen\//i.test(liveFallbackModel) ? "none" : "low");
+            const fbStreamRes = await callGroqChat(groqKey, fbStreamPayload, 10000);
             if (fbStreamRes.ok && fbStreamRes.body) {
               streamRes = fbStreamRes;
               selectedModel = liveFallbackModel;
@@ -2800,11 +2808,11 @@ export default {
           method: "POST",
           headers,
           body: request.body
-        });
+        }, 10000);
         return respond(res);
       }
 
-      // 4. ELEVENLABS TTS
+      // 4. ELEVENLABS TTS (Supports low-latency /stream when ?stream=1)
       if (path === "/elevenlabs") {
         const elevenLabsKey = getCleanSecret(env, "ELEVENLABS_API_KEY");
         if (!elevenLabsKey) return missingSecretResponse("ELEVENLABS_API_KEY");
@@ -2812,7 +2820,8 @@ export default {
         const body = await request.text();
         const rawVoiceId = url.searchParams.get("voice_id") || "";
         const voiceId = /^[a-zA-Z0-9_-]{1,64}$/.test(rawVoiceId) ? rawVoiceId : "cgSgspJ2msm6clMCkdW9";
-        const target = new URL(`https://api.elevenlabs.io/v1/text-to-speech/${voiceId}`);
+        const useStream = url.searchParams.get("stream") === "1";
+        const target = new URL(`https://api.elevenlabs.io/v1/text-to-speech/${voiceId}${useStream ? "/stream" : ""}`);
         const optLat = url.searchParams.get("optimize_streaming_latency");
         if (optLat && /^[0-4]$/.test(optLat)) target.searchParams.set("optimize_streaming_latency", optLat);
         const outFmt = url.searchParams.get("output_format");
@@ -2821,12 +2830,12 @@ export default {
           method: "POST",
           headers: { "Content-Type": "application/json", "xi-api-key": elevenLabsKey },
           body
-        });
+        }, 12000);
         return respond(res);
       }
 
-      // 5. SARVAM TTS (Supports all major Indic languages)
-      if (path === "/sarvam") {
+      // 5. SARVAM TTS (/sarvam-stream for zero-base64 binary streaming, /sarvam for JSON)
+      if (path === "/sarvam-stream" || path === "/sarvam") {
         const sarvamKey = getCleanSecret(env, "SARVAM_API_KEY");
         if (!sarvamKey) return missingSecretResponse("SARVAM_API_KEY");
 
@@ -2838,66 +2847,50 @@ export default {
           return jsonResponse({ error: "Invalid JSON body" }, 400);
         }
 
-        let rawSpeech = "";
-        if (typeof payload.text === "string" && payload.text.trim()) rawSpeech = payload.text;
-        else if (Array.isArray(payload.inputs) && payload.inputs.length > 0) rawSpeech = payload.inputs.join(" ");
-        else if (typeof payload.inputs === "string") rawSpeech = payload.inputs;
-        else if (typeof payload.message === "string") rawSpeech = payload.message;
-        else if (typeof payload.prompt === "string") rawSpeech = payload.prompt;
-
-        const speechText = cleanTeluguOutput(rawSpeech || "", "live").trim();
-        if (!speechText) {
-          return jsonResponse({ error: "Text is required for TTS", audios: [] }, 400);
+        const built = buildSarvamTtsRequest(payload);
+        if (built.error) {
+          return jsonResponse({ error: built.error, audios: [] }, 400);
         }
 
-        let langCode = payload.target_language_code || payload.language_code || "te-IN";
-        const shortToLocale = {
-          te: "te-IN", hi: "hi-IN", en: "en-IN", ta: "ta-IN", kn: "kn-IN",
-          mr: "mr-IN", bn: "bn-IN", gu: "gu-IN", pa: "pa-IN", ml: "ml-IN", od: "od-IN", or: "od-IN"
-        };
-        if (shortToLocale[langCode]) langCode = shortToLocale[langCode];
+        const wantStream = path === "/sarvam-stream" || url.searchParams.get("stream") === "1";
+        const sarvamEndpoint = wantStream
+          ? "https://api.sarvam.ai/text-to-speech/stream"
+          : "https://api.sarvam.ai/text-to-speech";
 
-        const isV3Regional = /^(ta|ml|kn|mr|bn|gu|pa|od|or)-/i.test(langCode);
-        const defaultModel = isV3Regional ? "bulbul:v3" : "bulbul:v4-flash";
-        const defaultSpeaker = isV3Regional
-          ? "kavitha"
-          : (langCode.startsWith("hi") ? "kavya_hi_conversational" : langCode.startsWith("en") ? "simran_en_conversation" : "kavitha_te_conversation");
-
-        const sarvamBody = {
-          text: speechText,
-          target_language_code: langCode,
-          model: payload.model || defaultModel,
-          speaker: payload.speaker || defaultSpeaker,
-          pace: payload.pace ?? 1.0,
-          pitch: payload.pitch ?? 0.0,
-          loudness: payload.loudness ?? 1.15,
-          enable_preprocessing: payload.enable_preprocessing ?? true,
-          speech_sample_rate: payload.speech_sample_rate || 24000,
-          output_audio_codec: payload.output_audio_codec || "mp3"
-        };
-
-        let res = await fetchWithTimeout("https://api.sarvam.ai/text-to-speech", {
+        const sendSarvamTts = async (reqBody) => fetchWithTimeout(sarvamEndpoint, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
             "API-Subscription-Key": sarvamKey
           },
-          body: JSON.stringify(sarvamBody)
-        });
-        if (!res.ok && sarvamBody.model === "bulbul:v4-flash") {
+          body: JSON.stringify(reqBody)
+        }, 10000);
+
+        let res = await sendSarvamTts(built.sarvamBody);
+        if (!res.ok && res.status !== 402 && res.status !== 429 && built.sarvamBody.model === "bulbul:v4-flash") {
           const fbBody = {
-            ...sarvamBody,
+            ...built.sarvamBody,
             model: "bulbul:v3",
-            speaker: langCode.startsWith("en") ? "simran" : langCode.startsWith("hi") ? "kavya" : "kavitha"
+            speaker: built.langCode.startsWith("en") ? "simran" : built.langCode.startsWith("hi") ? "kavya" : "kavitha",
+            temperature: payload.temperature ?? 0.65
           };
-          const fbRes = await fetchWithTimeout("https://api.sarvam.ai/text-to-speech", {
-            method: "POST",
-            headers: { "Content-Type": "application/json", "API-Subscription-Key": sarvamKey },
-            body: JSON.stringify(fbBody)
-          });
+          delete fbBody.pitch;
+          delete fbBody.loudness;
+          const fbRes = await sendSarvamTts(fbBody);
           if (fbRes.ok) res = fbRes;
         }
         if (!res.ok) return respond(res);
+
+        if (wantStream) {
+          return new Response(res.body, {
+            status: 200,
+            headers: {
+              "Content-Type": res.headers.get("Content-Type") || "audio/mpeg",
+              "Cache-Control": "no-store",
+              "Access-Control-Allow-Origin": "*"
+            }
+          });
+        }
 
         const ttsData = await res.json();
         const firstAudio = (ttsData.audios && ttsData.audios[0]) ? ttsData.audios[0] : "";
@@ -2923,7 +2916,7 @@ export default {
           method: "POST",
           headers,
           body: request.body
-        });
+        }, 7000);
         return respond(res);
       }
 
@@ -3076,6 +3069,50 @@ Check the candidate answer against EVERY word, constraint, edge case, linguistic
     console.error("Verification pass error:", err);
     return { changed: false, text: candidateReply };
   }
+}
+
+function buildSarvamTtsRequest(payload = {}) {
+  let rawSpeech = "";
+  if (typeof payload.text === "string" && payload.text.trim()) rawSpeech = payload.text;
+  else if (Array.isArray(payload.inputs) && payload.inputs.length > 0) rawSpeech = payload.inputs.join(" ");
+  else if (typeof payload.inputs === "string") rawSpeech = payload.inputs;
+  else if (typeof payload.message === "string") rawSpeech = payload.message;
+  else if (typeof payload.prompt === "string") rawSpeech = payload.prompt;
+
+  const speechText = cleanTeluguOutput(rawSpeech || "", "live").trim();
+  if (!speechText) return { error: "Text is required for TTS" };
+
+  let langCode = payload.target_language_code || payload.language_code || "te-IN";
+  const shortToLocale = {
+    te: "te-IN", hi: "hi-IN", en: "en-IN", ta: "ta-IN", kn: "kn-IN",
+    mr: "mr-IN", bn: "bn-IN", gu: "gu-IN", pa: "pa-IN", ml: "ml-IN", od: "od-IN", or: "od-IN"
+  };
+  if (shortToLocale[langCode]) langCode = shortToLocale[langCode];
+
+  const isV3Regional = /^(ta|ml|kn|mr|bn|gu|pa|od|or)-/i.test(langCode);
+  const defaultModel = isV3Regional ? "bulbul:v3" : "bulbul:v4-flash";
+  const defaultSpeaker = isV3Regional
+    ? "kavitha"
+    : (langCode.startsWith("hi") ? "kavya_hi_conversational" : langCode.startsWith("en") ? "simran_en_conversation" : "kavitha_te_conversation");
+
+  const selectedModel = payload.model || defaultModel;
+  const sarvamBody = {
+    text: speechText,
+    target_language_code: langCode,
+    model: selectedModel,
+    speaker: payload.speaker || defaultSpeaker,
+    pace: payload.pace ?? 1.03,
+    enable_preprocessing: payload.enable_preprocessing ?? true,
+    speech_sample_rate: payload.speech_sample_rate || 22050,
+    output_audio_codec: payload.output_audio_codec || "mp3"
+  };
+  if (selectedModel === "bulbul:v3") {
+    sarvamBody.temperature = payload.temperature ?? 0.65;
+  } else {
+    sarvamBody.pitch = payload.pitch ?? 0.0;
+    sarvamBody.loudness = payload.loudness ?? 1.15;
+  }
+  return { sarvamBody, langCode };
 }
 
 function getCleanSecret(env, keyName) {
