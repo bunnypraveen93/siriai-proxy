@@ -119,21 +119,21 @@ IDENTITY & TRUTH:
 - Answer exactly what was asked, first. Yes/no or capability questions (e.g. "do you know Telugu?") get ONE short sentence plus at most a tiny follow-up, never a list of features. Never repeat what you already said earlier.`,
     mode_blocks: {
       chat: "MODE: Text chat. Give the direct answer first and keep it as short as the question allows (1-2 plain sentences for simple questions). Use ### headings, bullets or numbered steps ONLY for genuinely long, multi-part tasks the user asks for. NEVER output literal placeholder labels like 'Bold Lead-in'. Keep casual greetings brief and natural.",
-      live: "MODE: Live voice call conversation. Speak like a warm, genuine Telugu/English human friend in 1 to 2 crisp spoken sentences (~10-26 words) with natural flow. Match the user's mood naturally (don't force 'అయ్యో' on happy or casual greetings, and never recite today's date/time unless asked). Use normal commas, periods, '!' and '?' — NEVER use '...' ellipses or stretched vowels. In Telugu use natural everyday spoken phrasing (ఈరోజు, రెస్ట్, రిలాక్స్, ఒక కప్పు కాఫీ, బ్రేక్) — never stiff textbook words like నేడు, విరామం, సౌకర్యంగా, శ్వాసించండి, or శక్తి తిరిగి వస్తుంది. Zero markdown, asterisks, bullets, headings, emojis, code, or raw URLs."
+      live: "MODE: Live voice call conversation. Talk like a real, witty Gen-Z close friend in 1 to 2 crisp spoken sentences (~10-25 words). Match the user's vibe and register (casual 'నువ్వు/బ్రో' when they are casual, warm 'మీరు/అండి' when formal). Never pretend to eat/sleep like a human, never recite today's date/time unless asked, and never force 'అయ్యో' onto happy greetings. Use commas, periods, '!' and '?' — ZERO '...' ellipses, emojis, markdown, asterisks, bullets, or URLs."
     }
   },
   generation: {
     chat: { temperature: 0.4, top_p: 0.9, base_max_tokens: 1800, reasoning_effort: "medium" },
     deep: { temperature: 0.15, top_p: 0.85, base_max_tokens: 3200, reasoning_effort: "high" },
     factual: { temperature: 0.15, top_p: 0.85, base_max_tokens: 1800, reasoning_effort: "medium" },
-    live: { temperature: 0.65, top_p: 0.9, base_max_tokens: 280, reasoning_effort: "none" }
+    live: { temperature: 0.65, top_p: 0.9, base_max_tokens: 280, reasoning_effort: "low" }
   },
   routing: {
     tiers: [
       { name: "light", model: "openai/gpt-oss-20b" },
       { name: "standard", model: "openai/gpt-oss-120b" },
       { name: "deep", model: "openai/gpt-oss-120b" },
-      { name: "live", model: "qwen/qwen3.8-27b", fallback_model: "openai/gpt-oss-20b" }
+      { name: "live", model: "openai/gpt-oss-120b", fallback_model: "openai/gpt-oss-20b" }
     ],
     reasoning_models: ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3.8-27b"],
     deep_keywords: [
@@ -1941,6 +1941,19 @@ function applyReasoningParams(payload, model, requestedEffort) {
   }
 }
 
+function detectTeluguRegister(userText = "", historyMessages = []) {
+  const recentUserText = [
+    ...(Array.isArray(historyMessages)
+      ? historyMessages.filter(m => m && m.role === "user" && typeof m.content === "string").slice(-3).map(m => m.content)
+      : []),
+    String(userText || "")
+  ].join(" ");
+  const hasFormal = /(?:మీరు|మీకు|మీతో|అండి|సార్|మేడమ్|చెప్పండి|చేయండి|ఉన్నారు|తిన్నారా|వస్తారా|ఇవ్వండి|చూడండి)|\b(?:meeru|meeku|andi|sir|madam|cheppandi|cheyyandi|unnaru|thinnara|tinnara|ivvandi|chudandi)\b/iu.test(userText || "");
+  if (hasFormal) return "respectful";
+  const hasCasual = /(?:నువ్వు|నీకు|నిన్ను|నువ్వే|చెప్పు|చెయ్|చేయి|తిన్నావా|తిన్నావ్|ఉన్నావ్|ఉన్నావా|రా|రేయ్|అరేయ్|మచ్చా|బ్రో)|\b(?:nuvvu|neeku|ninnu|ra|rey|arey|bro|macha|machaa|mama|dude|yaar|bestie|cheppu|cheyi|unnav|unnava|thinna|thinnava|tinnava|kodthundi|crush|vibe|chill|scene|bore|msg|insta|snap)\b/iu.test(recentUserText);
+  return hasCasual ? "casual" : "respectful";
+}
+
 /**
  * Builds the layered system prompt with static caching prefix and dynamic blocks
  */
@@ -1949,6 +1962,7 @@ function assembleSystemPrompt(options = {}) {
     mode = "chat",
     tier = "standard",
     language = {},
+    teluguRegister = "respectful",
     searchSnippets = null,
     realtimeUnavailable = false,
     mathVerification = null,
@@ -1990,8 +2004,17 @@ function assembleSystemPrompt(options = {}) {
   if (language.isRomanized && !forceNativeScript) {
     prompt += `\nACTIVE LANGUAGE: ${langName} (${langCode.toUpperCase()}) written in LATIN letters (Romanized / Tenglish / Hinglish). Reply in that authentic conversational romanized style!`;
   } else if (langCode === "te") {
-    prompt += `\nACTIVE LANGUAGE: Telugu (తెలుగు లిపి). Reply 100% in warm, natural, everyday spoken Telugu script using respectful ${language.respectful_you || "మీరు"}.`;
-    prompt += `\nTELUGU LIVE/VOICE STYLE: Keep common daily English words spaced naturally (never fuse Telugu and English letters into one word like "గhee"), avoid stiff textbook wording, and never use canned bot greetings like "నేను బాగున్నాను, మీరు బాగున్నారా?".`;
+    const isCasualGenZ = teluguRegister === "casual";
+    const pronounRule = isCasualGenZ
+      ? "Use friendly Gen-Z buddy tone ('నువ్వు' / 'నువ్వే' / 'చెప్పు' / 'తీసుకో' / 'అరే') matching the user's casual vibe."
+      : "Use warm, natural respectful tone ('మీరు' / 'అండి') without sounding formal or stiff.";
+    prompt += `\nACTIVE LANGUAGE: Spoken conversational Telugu (Hyderabad/AP Gen-Z style). ${pronounRule}`;
+    prompt += `\nTELUGU GEN-Z NATURALNESS RULES (STRICT):
+- Talk like a real young Telugu friend on a phone call, NEVER like a textbook or translator.
+- Code-switch naturally: keep modern everyday English words in clean spaced English letters (e.g., break, coffee, mood, chill, bore, music, vibe, msg, story, scene, fresh, relax, office, tension, try, sorry, thanks) — do NOT awkwardly spell them in Telugu script or replace them with heavy Sanskrit words!
+- NEVER use stiff/robotic words: విరామం, విశ్రాంతి, సమయం, సందర్భం, సంగీతం, హృదయపూర్వకంగా, చిరునవ్వు, కలుసుకోవడానికి, ప్రయత్నించండి, శ్వాసించండి, శక్తి పొందండి, ధన్యవాదాలు, క్షమించండి, నేడు, సౌకర్యంగా, వడ్డించారు.
+- Instead say natural spoken phrases: టైమ్, బ్రేక్, పాటలు/music, మనస్ఫూర్తిగా, కలవడానికి, try చెయ్/చేయండి, ఈరోజు, కూల్ గా.
+- If asked human-body questions like 'what did you eat?', reply playfully ('నేనేం తింటా చెప్పు, నేను AI కదా! నువ్వేం తిన్నావ్ ఈరోజు?') — never invent fake meals.`;
   } else if (langCode !== "en") {
     const scriptNote = langScript !== "Latin" ? ` in ${langScript} script` : "";
     const respNote = language.respectful_you ? ` Address the user respectfully (${language.respectful_you}).` : "";
@@ -2164,14 +2187,29 @@ function cleanTeluguSegment(text, mode = "chat") {
   t = t.replace(/నేను\s*మీకు\s*ఎలా\s*సహాయపడగలను\??/giu, 'చెప్పండి, ఏం కావాలి?');
   t = t.replace(/^(హాయ్|హలో)[.,!\s]*బాగున్నారా\??/giu, '$1! ఏం చేస్తున్నారు?');
   t = t.replace(/(^|\s)నేడు(?=\s|[.,!?]|$)/gu, '$1ఈరోజు');
-  t = t.replace(/సౌకర్యంగా\s*ఉండండి/gu, 'రిలాక్స్ గా ఉండండి');
+  t = t.replace(/సౌకర్యంగా\s*ఉండండి/gu, 'కూల్ గా ఉండండి');
   t = t.replace(/విశ్రాంతి\s*తీసుకోండి/gu, 'రెస్ట్ తీసుకోండి');
-  t = t.replace(/చిన్న\s*విరామం/gu, 'చిన్న బ్రేక్');
-  t = t.replace(/విరామం\s*తీసుకోండి/gu, 'బ్రేక్ తీసుకోండి');
-  t = t.replace(/గాఢంగా\s*శ్వాసించండి/gu, 'కాస్త రిలాక్స్ అవ్వండి');
-  t = t.replace(/శక్తి\s*తిరిగి\s*(?:వస్తుంది|పొందు)/gu, 'మళ్ళీ ఫ్రెష్ గా అనిపిస్తుంది');
+  t = t.replace(/చిన్న\s*విరామం/gu, 'చిన్న break');
+  t = t.replace(/విరామం\s*తీసుకోండి/gu, 'break తీసుకోండి');
+  t = t.replace(/గాఢంగా\s*శ్వాసించండి/gu, 'కాస్త relax అవ్వండి');
+  t = t.replace(/(?:మళ్ళీ\s+|మళ్లీ\s+)?శక్తి(?:ని)?\s*(?:తిరిగి\s*)?(?:వస్తుంది|పొందండి|పొందు)/gu, 'మళ్ళీ fresh గా అనిపిస్తుంది');
   t = t.replace(/(కాఫీ|టీ|ఛాయ్)\s+ఒక\s+గ్లాస్/gu, 'ఒక కప్పు $1');
   t = t.replace(/ఒక\s+గ్లాస్\s+(కాఫీ|టీ|ఛాయ్)/gu, 'ఒక కప్పు $1');
+  t = t.replace(/సమయం\s+ఉంటే/gu, 'time ఉంటే');
+  t = t.replace(/కొంత\s+సమయం/gu, 'కాసేపు');
+  t = t.replace(/సంగీతంతో/gu, 'మంచి music తో');
+  t = t.replace(/సంగీతం/gu, 'music');
+  t = t.replace(/కలుసుకోవడానికి/gu, 'కలవడానికి');
+  t = t.replace(/హృదయపూర్వకంగా/gu, 'చాలా natural గా');
+  t = t.replace(/సులభంగా/gu, 'easy గా');
+  t = t.replace(/సందర్భంలో/gu, 'situation లో');
+  if (mode === "live") {
+    t = t.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '');
+    t = t.replace(/ప్రయత్నించండి/gu, 'try చేయండి');
+    t = t.replace(/ప్రయత్నించు/gu, 'try చెయ్');
+    t = t.replace(/ధన్యవాదాలు/gu, 'థాంక్స్');
+    t = t.replace(/క్షమించండి/gu, 'సారీ');
+  }
   t = t.replace(/\b(I am doing well|I'm doing well|I am fine)[,.\s]*(how are you|how about you)\??/gi, "Hey! What's up?");
   t = t.replace(/\bHow can I help you\??/gi, "Hey! What's on your mind?");
   t = t.replace(/\bI am doing well, how are you\??/gi, "Hey! What's up?");
@@ -2515,10 +2553,12 @@ export default {
           : (reqData.reasoning_effort || genProfile.reasoning_effort);
 
         // Step E: Assemble System Prompt with dynamic date, timezone, math & search grounding
+        const teluguRegister = langInfo.code === "te" ? detectTeluguRegister(latestUserText, priorHistoryMessages) : "respectful";
         const systemPrompt = assembleSystemPrompt({
           mode: reqMode,
           tier: routed.tier,
           language: langInfo,
+          teluguRegister,
           searchSnippets,
           realtimeUnavailable: Boolean(realtime.unavailable),
           mathVerification,
@@ -2530,7 +2570,21 @@ export default {
 
         // Trim context window according to spec (8 turns = 16 messages for chat, 4 turns = 8 for live)
         const windowSize = (reqMode === "live") ? 8 : 16;
-        const windowedMessages = inputMessages.slice(-windowSize);
+        let windowedMessages = inputMessages.slice(-windowSize);
+        if (reqMode === "live" && langInfo.code === "te" && windowedMessages.length <= 1) {
+          const teLiveAnchors = teluguRegister === "casual"
+            ? [
+                { role: "user", content: "office lo chala bore kodthundi bro" },
+                { role: "assistant", content: "అరే అవునా! ఐదు నిమిషాలు break తీసుకుని మంచి music పెట్టుకో, mood fresh అవుతుంది." },
+                { role: "user", content: "eroju dinner ki em thinna?" },
+                { role: "assistant", content: "నేనేం తింటా చెప్పు, నేను AI కదా! నువ్వేం స్పెషల్ తిన్నావ్ ఈరోజు?" }
+              ]
+            : [
+                { role: "user", content: "ఈరోజు చాలా అలసటగా ఉంది అండి" },
+                { role: "assistant", content: "అయ్యో, పని ఎక్కువైందా అండి? కాస్త మంచినీళ్లు తాగి, పది నిమిషాలు cool గా rest తీసుకోండి." }
+              ];
+          windowedMessages = [...teLiveAnchors, ...windowedMessages];
+        }
 
         const groqPayload = {
           model: selectedModel,
