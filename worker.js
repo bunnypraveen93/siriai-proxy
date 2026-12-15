@@ -1897,12 +1897,12 @@ function detectTeluguRegister(userText = "", historyMessages = []) {
   return hasCasual ? "casual" : "respectful";
 }
 
-function sanitizeClientPromptExtension(rawPrompt) {
+function sanitizeClientPromptExtension(rawPrompt, maxLen = 2500) {
   if (typeof rawPrompt !== "string") return "";
   return rawPrompt
     .replace(/```[\s\S]*?```/g, "")
     .trim()
-    .slice(0, 2500);
+    .slice(0, maxLen);
 }
 
 /**
@@ -1930,11 +1930,16 @@ function assembleSystemPrompt(options = {}) {
   } = options;
 
   const isLive = mode === "live";
-  let prompt = isLive ? NAKSHATRA_CONFIG.system_prompt.static_live : NAKSHATRA_CONFIG.system_prompt.static;
-
-  const linkedClientPrompt = sanitizeClientPromptExtension(clientSystemPrompt);
-  if (linkedClientPrompt) {
-    prompt += `\n\n--- SYNCED PROMPT RULES ---\n${linkedClientPrompt}`;
+  const linkedClientPrompt = sanitizeClientPromptExtension(clientSystemPrompt, 12000);
+  let prompt;
+  if (linkedClientPrompt.length >= 200) {
+    // Full master prompt provided by frontend (src/config/prompts.js); use directly without duplicating static defaults
+    prompt = linkedClientPrompt;
+  } else {
+    prompt = isLive ? NAKSHATRA_CONFIG.system_prompt.static_live : NAKSHATRA_CONFIG.system_prompt.static;
+    if (linkedClientPrompt) {
+      prompt += `\n\n--- SYNCED PROMPT RULES ---\n${linkedClientPrompt}`;
+    }
   }
 
   const modeText = isLive ? NAKSHATRA_CONFIG.system_prompt.mode_blocks.live : NAKSHATRA_CONFIG.system_prompt.mode_blocks.chat;
