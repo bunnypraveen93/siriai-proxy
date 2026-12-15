@@ -734,7 +734,7 @@ function normalizeSearchQueryKey(query, category = "general", extra = "") {
 }
 
 function buildEdgeCacheRequest(cacheKey) {
-  return new Request(`[https://nakshatra-cache.internal/rt/v1/$](https://nakshatra-cache.internal/rt/v1/$){encodeURIComponent(cacheKey)}`, {
+  return new Request(`https://nakshatra-cache.internal/rt/v1/${encodeURIComponent(cacheKey)}`, {
     method: "GET"
   });
 }
@@ -834,7 +834,7 @@ async function fetchSerperSnippets(query, envOrKey, options = {}) {
   for (const apiKey of keys) {
     try {
       const payload = { q: query, num: 5, gl, hl };
-      const res = await fetchWithTimeout("[https://google.serper.dev/search](https://google.serper.dev/search)", {
+      const res = await fetchWithTimeout("https://google.serper.dev/search", {
         method: "POST",
         headers: { "Content-Type": "application/json", "X-API-KEY": apiKey },
         body: JSON.stringify(payload)
@@ -894,7 +894,7 @@ function formatSerperResultSnippets(data) {
   return lines.length ? lines.join("\n") : null;
 }
 
-const WIKIMEDIA_USER_AGENT = "NakshatraAI/1.4 ([https://small-leaf-d4fb.bunnypraveen939.workers.dev](https://small-leaf-d4fb.bunnypraveen939.workers.dev); bot)";
+const WIKIMEDIA_USER_AGENT = "NakshatraAI/1.4 (https://small-leaf-d4fb.bunnypraveen939.workers.dev; bot)";
 
 function decodeXmlAndHtmlEntities(str) {
   return String(str || "")
@@ -971,7 +971,7 @@ async function fetchOpenMeteoWeather(intentLocation, options = {}) {
 
   try {
     if (lat === null || lon === null) {
-      const geoUrl = `[https://geocoding-api.open-meteo.com/v1/search?name=$](https://geocoding-api.open-meteo.com/v1/search?name=$){encodeURIComponent(targetPlace)}&count=1&language=en&format=json`;
+      const geoUrl = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(targetPlace)}&count=1&language=en&format=json`;
       const geoRes = await fetchWithTimeout(geoUrl, { headers: { "User-Agent": WIKIMEDIA_USER_AGENT } }, Math.min(timeoutMs, 3000));
       if (geoRes.ok) {
         const geoData = await geoRes.json();
@@ -984,7 +984,7 @@ async function fetchOpenMeteoWeather(intentLocation, options = {}) {
       }
 
       if (lat === null || lon === null) {
-        const nomUrl = `[https://nominatim.openstreetmap.org/search?q=$](https://nominatim.openstreetmap.org/search?q=$){encodeURIComponent(targetPlace)}&format=jsonv2&limit=1`;
+        const nomUrl = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(targetPlace)}&format=jsonv2&limit=1`;
         const nomRes = await fetchWithTimeout(nomUrl, { headers: { "User-Agent": WIKIMEDIA_USER_AGENT } }, Math.min(timeoutMs, 3000));
         if (nomRes.ok) {
           const nomData = await nomRes.json();
@@ -999,7 +999,7 @@ async function fetchOpenMeteoWeather(intentLocation, options = {}) {
       if (lat === null || lon === null) return null;
     }
 
-    const wxUrl = `[https://api.open-meteo.com/v1/forecast?latitude=$](https://api.open-meteo.com/v1/forecast?latitude=$){encodeURIComponent(lat)}&longitude=${encodeURIComponent(lon)}&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=2&timezone=auto`;
+    const wxUrl = `https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lon)}&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=2&timezone=auto`;
     const wxRes = await fetchWithTimeout(wxUrl, {}, timeoutMs);
     if (!wxRes.ok) return null;
     const wx = await wxRes.json();
@@ -1047,7 +1047,7 @@ async function fetchCurrencyRate(currencyIntent, options = {}) {
   let sourceName = "frankfurter.dev";
 
   try {
-    const ffUrl = `[https://api.frankfurter.dev/v2/rate/$](https://api.frankfurter.dev/v2/rate/$){encodeURIComponent(base)}/${encodeURIComponent(quote)}`;
+    const ffUrl = `https://api.frankfurter.dev/v2/rate/${encodeURIComponent(base)}/${encodeURIComponent(quote)}`;
     const res = await fetchWithTimeout(ffUrl, {}, timeoutMs);
     if (res.ok) {
       const data = await res.json();
@@ -1062,7 +1062,7 @@ async function fetchCurrencyRate(currencyIntent, options = {}) {
     try {
       const bLow = base.toLowerCase();
       const qLow = quote.toLowerCase();
-      const cdnUrl = `[https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/$](https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/$){encodeURIComponent(bLow)}.min.json`;
+      const cdnUrl = `https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/${encodeURIComponent(bLow)}.min.json`;
       const res = await fetchWithTimeout(cdnUrl, {}, timeoutMs);
       if (res.ok) {
         const data = await res.json();
@@ -1102,8 +1102,8 @@ async function fetchCryptoPrice(cryptoAsset, options = {}) {
 
   try {
     const [cbRes, papRes, fxRes] = await Promise.allSettled([
-      fetchWithTimeout(`[https://api.coinbase.com/v2/prices/$](https://api.coinbase.com/v2/prices/$){encodeURIComponent(symbol)}-USD/spot`, {}, timeoutMs),
-      fetchWithTimeout(`[https://api.coinpaprika.com/v1/tickers/$](https://api.coinpaprika.com/v1/tickers/$){encodeURIComponent(coinpaprikaId)}`, {}, timeoutMs),
+      fetchWithTimeout(`https://api.coinbase.com/v2/prices/${encodeURIComponent(symbol)}-USD/spot`, {}, timeoutMs),
+      fetchWithTimeout(`https://api.coinpaprika.com/v1/tickers/${encodeURIComponent(coinpaprikaId)}`, {}, timeoutMs),
       fetchCurrencyRate({ amount: 1, base: "USD", quote: "INR" }, { timeoutMs: 2500, ctx })
     ]);
 
@@ -1149,7 +1149,7 @@ async function fetchWikidataOfficeholders(wikibaseItem, langCode = "en", timeout
   if (!wikibaseItem || !/^Q\d+$/i.test(wikibaseItem)) return [];
   const headers = { "User-Agent": WIKIMEDIA_USER_AGENT, "Accept": "application/json" };
   try {
-    const entityUrl = `[https://www.wikidata.org/w/api.php?action=wbgetentities&ids=$](https://www.wikidata.org/w/api.php?action=wbgetentities&ids=$){encodeURIComponent(wikibaseItem)}&props=claims&format=json`;
+    const entityUrl = `https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${encodeURIComponent(wikibaseItem)}&props=claims&format=json`;
     const res = await fetchWithTimeout(entityUrl, { headers }, Math.min(timeoutMs, 2400));
     if (!res.ok) return [];
     const data = await res.json();
@@ -1190,7 +1190,7 @@ async function fetchWikidataOfficeholders(wikibaseItem, langCode = "en", timeout
     if (!picked.length) return [];
     const uniqueIds = [...new Set(picked.map(p => p.id))];
     const langs = (langCode === "te") ? "te|en" : (langCode === "hi" ? "hi|en" : "en");
-    const labelsUrl = `[https://www.wikidata.org/w/api.php?action=wbgetentities&ids=$](https://www.wikidata.org/w/api.php?action=wbgetentities&ids=$){encodeURIComponent(uniqueIds.join("|"))}&props=labels|descriptions&languages=${encodeURIComponent(langs)}&format=json`;
+    const labelsUrl = `https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${encodeURIComponent(uniqueIds.join("|"))}&props=labels|descriptions&languages=${encodeURIComponent(langs)}&format=json`;
     const lRes = await fetchWithTimeout(labelsUrl, { headers }, Math.min(timeoutMs, 2400));
     if (!lRes.ok) return [];
     const lData = await lRes.json();
@@ -1262,7 +1262,7 @@ async function fetchKnowledgeSnippets(query, langCode = "en", options = {}) {
     const [wikiPrimary, wikiEnFallback, ddgRes] = await Promise.allSettled([
       fetchWikiSummaryForSub(wikiLang),
       wikiLang !== "en" ? fetchWikiSummaryForSub("en") : Promise.resolve(null),
-      fetchWithTimeout(`[https://api.duckduckgo.com/?q=$](https://api.duckduckgo.com/?q=$){encodeURIComponent(cleanedTopic)}&format=json&no_html=1&skip_disambig=1`, {}, Math.min(timeoutMs, 2500))
+      fetchWithTimeout(`https://api.duckduckgo.com/?q=${encodeURIComponent(cleanedTopic)}&format=json&no_html=1&skip_disambig=1`, {}, Math.min(timeoutMs, 2500))
     ]);
 
     const wikiHit = (wikiPrimary.status === "fulfilled" && wikiPrimary.value)
@@ -1348,7 +1348,7 @@ async function fetchWikimediaNews(topic = "", wikiLang = "en", options = {}) {
     const yyyy = dt.getUTCFullYear();
     const mm = String(dt.getUTCMonth() + 1).padStart(2, "0");
     const dd = String(dt.getUTCDate()).padStart(2, "0");
-    const url = `[https://api.wikimedia.org/feed/v1/wikipedia/$](https://api.wikimedia.org/feed/v1/wikipedia/$){sub}/featured/${yyyy}/${mm}/${dd}`;
+    const url = `https://api.wikimedia.org/feed/v1/wikipedia/${sub}/featured/${yyyy}/${mm}/${dd}`;
     try {
       const res = await fetchWithTimeout(url, {
         headers: { "User-Agent": WIKIMEDIA_USER_AGENT, "Accept": "application/json" }
@@ -1404,26 +1404,26 @@ async function fetchCurrentNewsRSS(topic = "", newsLang = "en", rawQuery = "", o
   if (effectiveTopic) {
     const qEncoded = encodeURIComponent(`${effectiveTopic} when:3d`);
     if (langKey === "te") {
-      feeds.push({ url: `[https://news.google.com/rss/search?q=$](https://news.google.com/rss/search?q=$){qEncoded}&hl=te&gl=IN&ceid=IN:te`, source: "Google News Telugu" });
+      feeds.push({ url: `https://news.google.com/rss/search?q=${qEncoded}&hl=te&gl=IN&ceid=IN:te`, source: "Google News Telugu" });
     } else if (langKey === "hi") {
-      feeds.push({ url: `[https://news.google.com/rss/search?q=$](https://news.google.com/rss/search?q=$){qEncoded}&hl=hi&gl=IN&ceid=IN:hi`, source: "Google News Hindi" });
+      feeds.push({ url: `https://news.google.com/rss/search?q=${qEncoded}&hl=hi&gl=IN&ceid=IN:hi`, source: "Google News Hindi" });
     }
     if (/\b(tech|ai|software|mobile|apple|google|samsung|startup)\b/i.test(effectiveTopic)) {
-      feeds.push({ url: "[https://news.google.com/rss/headlines/section/TOPIC/TECHNOLOGY?hl=en-IN&gl=IN&ceid=IN:en](https://news.google.com/rss/headlines/section/TOPIC/TECHNOLOGY?hl=en-IN&gl=IN&ceid=IN:en)", source: "Google News Tech" });
+      feeds.push({ url: "https://news.google.com/rss/headlines/section/TOPIC/TECHNOLOGY?hl=en-IN&gl=IN&ceid=IN:en", source: "Google News Tech" });
     }
-    feeds.push({ url: `[https://news.google.com/rss/search?q=$](https://news.google.com/rss/search?q=$){qEncoded}&hl=en-IN&gl=IN&ceid=IN:en`, source: "Google News India" });
+    feeds.push({ url: `https://news.google.com/rss/search?q=${qEncoded}&hl=en-IN&gl=IN&ceid=IN:en`, source: "Google News India" });
   } else {
     if (langKey === "te") {
-      feeds.push({ url: "[https://news.google.com/rss?hl=te&gl=IN&ceid=IN:te](https://news.google.com/rss?hl=te&gl=IN&ceid=IN:te)", source: "Google News Telugu" });
+      feeds.push({ url: "https://news.google.com/rss?hl=te&gl=IN&ceid=IN:te", source: "Google News Telugu" });
     } else if (langKey === "hi") {
-      feeds.push({ url: "[https://news.google.com/rss?hl=hi&gl=IN&ceid=IN:hi](https://news.google.com/rss?hl=hi&gl=IN&ceid=IN:hi)", source: "Google News Hindi" });
+      feeds.push({ url: "https://news.google.com/rss?hl=hi&gl=IN&ceid=IN:hi", source: "Google News Hindi" });
     }
     if (isWorld) {
-      feeds.push({ url: "[https://news.google.com/rss/headlines/section/TOPIC/WORLD?hl=en-IN&gl=IN&ceid=IN:en](https://news.google.com/rss/headlines/section/TOPIC/WORLD?hl=en-IN&gl=IN&ceid=IN:en)", source: "Google News World" });
-      feeds.push({ url: "[https://feeds.bbci.co.uk/news/world/rss.xml](https://feeds.bbci.co.uk/news/world/rss.xml)", source: "BBC News World" });
+      feeds.push({ url: "https://news.google.com/rss/headlines/section/TOPIC/WORLD?hl=en-IN&gl=IN&ceid=IN:en", source: "Google News World" });
+      feeds.push({ url: "https://feeds.bbci.co.uk/news/world/rss.xml", source: "BBC News World" });
     } else {
-      feeds.push({ url: "[https://news.google.com/rss/headlines/section/TOPIC/NATION?hl=en-IN&gl=IN&ceid=IN:en](https://news.google.com/rss/headlines/section/TOPIC/NATION?hl=en-IN&gl=IN&ceid=IN:en)", source: "Google News India" });
-      feeds.push({ url: "[https://feeds.bbci.co.uk/news/world/asia/india/rss.xml](https://feeds.bbci.co.uk/news/world/asia/india/rss.xml)", source: "BBC News India" });
+      feeds.push({ url: "https://news.google.com/rss/headlines/section/TOPIC/NATION?hl=en-IN&gl=IN&ceid=IN:en", source: "Google News India" });
+      feeds.push({ url: "https://feeds.bbci.co.uk/news/world/asia/india/rss.xml", source: "BBC News India" });
     }
   }
 
@@ -2412,7 +2412,7 @@ export default {
         const groqKey = getCleanSecret(env, "GROQ_API_KEY");
         if (!groqKey) return missingSecretResponse("GROQ_API_KEY");
 
-        const res = await fetchWithTimeout("[https://api.groq.com/openai/v1/models](https://api.groq.com/openai/v1/models)", {
+        const res = await fetchWithTimeout("https://api.groq.com/openai/v1/models", {
           headers: { "Authorization": `Bearer ${groqKey}` }
         });
         return respond(res);
@@ -2558,7 +2558,10 @@ export default {
         };
         applyReasoningParams(groqPayload, selectedModel, reasoningEffort);
 
-        const liveFallbackModel = NAKSHATRA_CONFIG.routing.tiers.find(t => t.name === "live")?.fallback_model || "openai/gpt-oss-120b";
+        const liveTierConfig = NAKSHATRA_CONFIG.routing.tiers.find(t => t.name === "live");
+        const primaryLiveModel = liveTierConfig?.model || "openai/gpt-oss-120b";
+        const configuredLiveFallback = liveTierConfig?.fallback_model || "openai/gpt-oss-20b";
+        const liveFallbackModel = selectedModel === configuredLiveFallback ? primaryLiveModel : configuredLiveFallback;
 
         if (reqData.stream === true) {
           const streamPayload = { ...groqPayload, stream: true };
@@ -2805,7 +2808,7 @@ export default {
         const contentType = request.headers.get("Content-Type");
         if (contentType) headers["Content-Type"] = contentType;
 
-        const res = await fetchWithTimeout("[https://api.groq.com/openai/v1/audio/transcriptions](https://api.groq.com/openai/v1/audio/transcriptions)", {
+        const res = await fetchWithTimeout("https://api.groq.com/openai/v1/audio/transcriptions", {
           method: "POST",
           headers,
           body: request.body
@@ -2821,7 +2824,7 @@ export default {
         const rawVoiceId = url.searchParams.get("voice_id") || "";
         const voiceId = /^[a-zA-Z0-9_-]{1,64}$/.test(rawVoiceId) ? rawVoiceId : "cgSgspJ2msm6clMCkdW9";
         const useStream = url.searchParams.get("stream") === "1";
-        const target = new URL(`[https://api.elevenlabs.io/v1/text-to-speech/$](https://api.elevenlabs.io/v1/text-to-speech/$){voiceId}${useStream ? "/stream" : ""}`);
+        const target = new URL(`https://api.elevenlabs.io/v1/text-to-speech/${voiceId}${useStream ? "/stream" : ""}`);
         const optLat = url.searchParams.get("optimize_streaming_latency");
         if (optLat && /^[0-4]$/.test(optLat)) target.searchParams.set("optimize_streaming_latency", optLat);
         const outFmt = url.searchParams.get("output_format");
@@ -2853,8 +2856,8 @@ export default {
 
         const wantStream = path === "/sarvam-stream" || url.searchParams.get("stream") === "1";
         const sarvamEndpoint = wantStream
-          ? "[https://api.sarvam.ai/text-to-speech/stream](https://api.sarvam.ai/text-to-speech/stream)"
-          : "[https://api.sarvam.ai/text-to-speech](https://api.sarvam.ai/text-to-speech)";
+          ? "https://api.sarvam.ai/text-to-speech/stream"
+          : "https://api.sarvam.ai/text-to-speech";
 
         const sendSarvamTts = async (reqBody) => fetchWithTimeout(sarvamEndpoint, {
           method: "POST",
@@ -2910,7 +2913,7 @@ export default {
         const contentType = request.headers.get("Content-Type");
         if (contentType) headers["Content-Type"] = contentType;
 
-        const res = await fetchWithTimeout("[https://api.sarvam.ai/speech-to-text](https://api.sarvam.ai/speech-to-text)", {
+        const res = await fetchWithTimeout("https://api.sarvam.ai/speech-to-text", {
           method: "POST",
           headers,
           body: request.body
@@ -2948,7 +2951,7 @@ export default {
 
         let lastRes = null;
         for (const apiKey of serperKeys) {
-          const res = await fetchWithTimeout("[https://google.serper.dev/search](https://google.serper.dev/search)", {
+          const res = await fetchWithTimeout("https://google.serper.dev/search", {
             method: "POST",
             headers: { "Content-Type": "application/json", "X-API-KEY": apiKey },
             body: rawBody
@@ -2980,7 +2983,7 @@ export default {
         if (apiPath !== "/v3/search" && apiPath !== "/v3/playlistItems") {
           return jsonResponse({ error: "Not allowed" }, 403);
         }
-        const target = new URL("[https://www.googleapis.com/youtube](https://www.googleapis.com/youtube)" + apiPath);
+        const target = new URL("https://www.googleapis.com/youtube" + apiPath);
         url.searchParams.forEach((v, k) => {
           if (k !== "key") target.searchParams.set(k, v);
         });
@@ -2997,7 +3000,7 @@ export default {
 };
 
 async function callGroqChat(groqKey, payload, timeoutMs = 25000) {
-  return await fetchWithTimeout("[https://api.groq.com/openai/v1/chat/completions](https://api.groq.com/openai/v1/chat/completions)", {
+  return await fetchWithTimeout("https://api.groq.com/openai/v1/chat/completions", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
