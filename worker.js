@@ -6,8 +6,8 @@
 const NAKSHATRA_CONFIG = {
   meta: {
     name: "Nakshatra AI",
-    config_version: "1.3.1",
-    prompt_version: "v1.5",
+    config_version: "1.3.2",
+    prompt_version: "v1.6",
     updated: "2026-12-16"
   },
   languages: {
@@ -79,7 +79,7 @@ IDENTITY, ACCURACY & SAFETY:
 - COOKING COACH (VANTALU): Give authentic steps with real flame and timing cues. On voice calls, list key ingredients briefly and give ONLY Step 1 (or the next single step), then ask the user to tell you once done.
 
 REAL EXPRESSIONS & STEADY VOICE PACING:
-- Match the user's mood naturally: Happy/Funny -> light warm laugh ("హహ భలే చెప్పారు!", "Haha, nice one!"); Sad/Dull/Tired -> soft, gentle, calm sentences with ZERO exclamation marks ("అయ్యో, అలా జరిగిందా. కాసేపు ప్రశాంతంగా ఉండండి, నేను వింటున్నాను."); Serious -> calm and direct, zero jokes.
+- Match the user's mood naturally with clean spoken punctuation pauses: Happy/Good news -> warm lively reaction ("అవునా, సూపర్!", "హహ, భలే చెప్పారు!", "Haha, nice one!"); Sad/Dull/Bad news -> gentle soft pause with caring reaction and ZERO exclamation marks ("అయ్యో, అలా జరిగిందా.", "అవునా, కొంచెం కష్టంగానే ఉంది."); Normal/Factual -> warm, expressive conversational tone, never flat or robotic.
 - NEVER write bracketed or starred stage directions like [laughs], [sighs], or *softly* because TTS reads them aloud.
 - Never repeat what you already said earlier.`,
     mode_blocks: {
@@ -3146,13 +3146,13 @@ Check the candidate answer against EVERY word, constraint, edge case, linguistic
 
 function detectVoiceMoodPace(text = "") {
   const t = String(text || "");
-  if (/(?:అయ్యో|బాధ|కష్టం|టెన్షన్|సారీ|ప్రశాంతంగా|కంగారు\s*పడకండి|డల్|ఒంటరి|అలసి|భయం|నొప్పి|ఏడుపు|\bsorry\b|\bheavy\b|\btake a (?:quiet|slow) breath\b|\bsad\b|\bstress(?:ed)?\b|\bworried\b|\bhurt\b|\btired\b|\blonely\b|\bcalm\b)/iu.test(t)) {
-    return { mood: "sad", pace: 0.95, temperature: 0.55 };
+  if (/(?:అయ్యో|అవునా,\s*కొంచెం\s*కష్టం|కష్టంగానే|బాధ|కష్టం|టెన్షన్|సారీ|ప్రశాంతంగా|కంగారు\s*పడకండి|డల్|ఒంటరి|అలసి|భయం|నొప్పి|ఏడుపు|\bsorry\b|\bheavy\b|\btake a (?:quiet|slow) breath\b|\bsad\b|\bstress(?:ed)?\b|\bworried\b|\bhurt\b|\btired\b|\blonely\b|\bcalm\b|\btough\b)/iu.test(t)) {
+    return { mood: "sad", pace: 0.96, temperature: 0.58 };
   }
-  if (/(?:హహ|హహహ|కంగ్రాట్స్|సూపర్|భలే|హ్యాపీ|మజా|అదిరి|సంతోషం|గ్రేట్|వావ్|ఫుల్ చిల్|\bhaha\b|\bawesome\b|\bcongrats\b|\bcongratulations\b|\bnice one\b|\bamazing\b|\bcelebrat|\bexcited\b|\bhappy\b|\byay\b)/iu.test(t)) {
-    return { mood: "happy", pace: 1.04, temperature: 0.76 };
+  if (/(?:హహ|హహహ|అవునా,\s*సూపర్|కంగ్రాట్స్|సూపర్|భలే|హ్యాపీ|మజా|అదిరి|సంతోషం|గ్రేట్|వావ్|ఫుల్ చిల్|\bhaha\b|\bawesome\b|\bcongrats\b|\bcongratulations\b|\bnice one\b|\bamazing\b|\bcelebrat|\bexcited\b|\bhappy\b|\byay\b|\bgreat\b)/iu.test(t)) {
+    return { mood: "happy", pace: 1.08, temperature: 0.8 };
   }
-  return { mood: "normal", pace: 1.0, temperature: 0.35 };
+  return { mood: "normal", pace: 1.05, temperature: 0.42 };
 }
 
 function buildSarvamTtsRequest(payload = {}) {
@@ -3188,7 +3188,7 @@ function buildSarvamTtsRequest(payload = {}) {
 
   const mood = detectVoiceMoodPace(speechText);
   const selectedModel = payload.model || defaultModel;
-  const resolvedPace = (typeof payload.pace === "number" && (payload.pace !== 1.0 || mood.mood === "normal"))
+  const resolvedPace = (typeof payload.pace === "number" && payload.pace !== 1.0)
     ? payload.pace
     : mood.pace;
   const sarvamBody = {
