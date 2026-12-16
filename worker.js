@@ -1,12 +1,12 @@
 /**
  * Nakshatra AI - Cloudflare Worker Backend & Intelligence Pipeline
- * Spec Version: 1.0.0 (22 Nov 2026) - Companion to nakshatra_ai_config.json
+ * Spec Version: 2.0.0 - Synced with Nakshatra_AI src/config/prompts.js & src/utils/language.js
  */
 
 const NAKSHATRA_CONFIG = {
   meta: {
     name: "Nakshatra AI",
-    config_version: "1.4.0",
+    config_version: "1.4.1",
     prompt_version: "v2.0",
     updated: "2026-12-16"
   },
@@ -703,10 +703,6 @@ function classifyRealtimeIntent(text, mode = "chat", langCode = "en") {
   }
 
   return empty;
-}
-
-function shouldSearch(text, mode = "chat") {
-  return classifyRealtimeIntent(text, mode).needsSearch;
 }
 
 const MEMORY_REALTIME_CACHE = new Map();
@@ -3039,7 +3035,7 @@ export default {
             ...built.sarvamBody,
             model: "bulbul:v3",
             speaker: fbSpeaker,
-            temperature: payload.temperature ?? built.mood?.temperature ?? 0.45
+            temperature: payload.temperature ?? detectVoiceMoodPace(built.sarvamBody.text, "bulbul:v3").temperature
           };
           delete fbBody.pitch;
           delete fbBody.loudness;
@@ -3239,7 +3235,7 @@ Check the candidate answer against EVERY word, constraint, edge case, linguistic
   }
 }
 
-function detectVoiceMoodPace(text = "") {
+function detectVoiceMoodPace(text = "", model = "bulbul:v3") {
   const t = String(text || "");
   if (/(?:అయ్యో|అవునా,\s*కొంచెం\s*కష్టం|కష్టంగానే|బాధ|కష్టం|టెన్షన్|సారీ|ప్రశాంతంగా|కంగారు\s*పడకండి|డల్|ఒంటరి|అలసి|భయం|నొప్పి|ఏడుపు|\bsorry\b|\bheavy\b|\btake a (?:quiet|slow) breath\b|\bsad\b|\bstress(?:ed)?\b|\bworried\b|\bhurt\b|\btired\b|\blonely\b|\bcalm\b|\btough\b)/iu.test(t)) {
     return { mood: "sad", pace: 0.96, temperature: 0.58 };
@@ -3247,7 +3243,7 @@ function detectVoiceMoodPace(text = "") {
   if (/(?:హహ|హహహ|అవునా,\s*సూపర్|కంగ్రాట్స్|సూపర్|భలే|హ్యాపీ|మజా|అదిరి|సంతోషం|గ్రేట్|వావ్|ఫుల్ చిల్|\bhaha\b|\bawesome\b|\bcongrats\b|\bcongratulations\b|\bnice one\b|\bamazing\b|\bcelebrat|\bexcited\b|\bhappy\b|\byay\b|\bgreat\b)/iu.test(t)) {
     return { mood: "happy", pace: 1.08, temperature: 0.8 };
   }
-  return { mood: "normal", pace: 1.05, temperature: 0.42 };
+  return { mood: "normal", pace: 1.05, temperature: model === "bulbul:v4-flash" ? 0.48 : 0.42 };
 }
 
 function buildSarvamTtsRequest(payload = {}) {
@@ -3281,8 +3277,8 @@ function buildSarvamTtsRequest(payload = {}) {
     ? "kavitha"
     : (langCode.startsWith("hi") ? "kavya_hi_conversational" : "simran_en_conversation");
 
-  const mood = detectVoiceMoodPace(speechText);
   const selectedModel = payload.model || defaultModel;
+  const mood = detectVoiceMoodPace(speechText, selectedModel);
   const resolvedPace = (typeof payload.pace === "number" && payload.pace !== 1.0)
     ? payload.pace
     : mood.pace;
@@ -3296,10 +3292,8 @@ function buildSarvamTtsRequest(payload = {}) {
     speech_sample_rate: payload.speech_sample_rate || 24000,
     output_audio_codec: payload.output_audio_codec || "mp3"
   };
-  if (selectedModel === "bulbul:v3") {
+  if (selectedModel === "bulbul:v3" || selectedModel === "bulbul:v4-flash") {
     sarvamBody.temperature = payload.temperature ?? mood.temperature;
-  } else if (selectedModel === "bulbul:v4-flash") {
-    sarvamBody.temperature = payload.temperature ?? (mood.mood === "normal" ? 0.45 : mood.temperature);
   } else {
     sarvamBody.pitch = payload.pitch ?? 0.0;
     sarvamBody.loudness = payload.loudness ?? 1.0;
