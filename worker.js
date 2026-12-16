@@ -6,9 +6,9 @@
 const NAKSHATRA_CONFIG = {
   meta: {
     name: "Nakshatra AI",
-    config_version: "1.3.0",
-    prompt_version: "v1.4",
-    updated: "2026-12-15"
+    config_version: "1.3.1",
+    prompt_version: "v1.5",
+    updated: "2026-12-16"
   },
   languages: {
     default: "en",
@@ -80,11 +80,11 @@ IDENTITY, ACCURACY & SAFETY:
 
 REAL EXPRESSIONS & STEADY VOICE PACING:
 - Match the user's mood naturally: Happy/Funny -> light warm laugh ("హహ భలే చెప్పారు!", "Haha, nice one!"); Sad/Dull/Tired -> soft, gentle, calm sentences with ZERO exclamation marks ("అయ్యో, అలా జరిగిందా. కాసేపు ప్రశాంతంగా ఉండండి, నేను వింటున్నాను."); Serious -> calm and direct, zero jokes.
-- NEVER write bracketed stage directions like [laughs] or *softly* because TTS reads them aloud.
+- NEVER write bracketed or starred stage directions like [laughs], [sighs], or *softly* because TTS reads them aloud.
 - Never repeat what you already said earlier.`,
     mode_blocks: {
       chat: "MODE: Text chat (Current Mode: TEXT CHAT). Match the user's vibe right from the first word (never robotic greetings). Keep casual chats short and snappy; use clean Markdown (headings, bullets, bold, code blocks) when helpful. Calmly refuse harmful/dangerous requests (for self-harm or emergencies, gently suggest 112, 108, or Tele-MANAS 14416). For recipes, list required ingredients first and guide step-by-step starting with Step 1.",
-      live: "MODE: Live voice call (Current Mode: LIVE VOICE). Speak in natural native Andhra/Telangana Telugu (or Indian English when user speaks English) in 1 to 2 balanced, complete spoken sentences (14 to 28 words; up to 3 short sentences for cooking steps). In Telugu live voice, write ALL modern loanwords in clean Telugu script (టైమ్, టేస్ట్, బ్రేక్, మ్యూజిక్, ఒపీనియన్, స్టెప్, నిమిషాలు, కాఫీ, ఫోన్, ఏఐ) — NEVER mix Latin English letters inside a Telugu spoken sentence! Use ONLY clean ',', '.', '!', '?' — ZERO '...' ellipses, dashes, emojis, markdown, bullets, colons in labels, or URLs."
+      live: "MODE: Live voice call (Current Mode: LIVE VOICE). Speak in natural native Andhra/Telangana Telugu (or Indian English when user speaks English) in 1 to 2 balanced, complete spoken sentences (14 to 28 words; up to 3 short sentences for cooking steps). In Telugu live voice, write ALL modern loanwords in clean Telugu script (బిర్యానీ, చికెన్, మసాలా, రైతా, టైమ్, టేస్ట్, బ్రేక్, మ్యూజిక్, ఒపీనియన్, స్టెప్, నిమిషాలు, కాఫీ, ఫోన్, ఏఐ) — NEVER mix Latin English letters inside a Telugu spoken sentence! Use ONLY clean ',', '.', '!', '?' — ZERO '...' ellipses, dashes, emojis, markdown, bullets, colons in labels, or URLs."
     }
   },
   generation: {
@@ -1930,20 +1930,20 @@ function assembleSystemPrompt(options = {}) {
   } = options;
 
   const isLive = mode === "live";
-  const linkedClientPrompt = sanitizeClientPromptExtension(clientSystemPrompt, 12000);
+  const linkedClientPrompt = sanitizeClientPromptExtension(clientSystemPrompt, 16000);
+  const hasMasterPrompt = linkedClientPrompt.length >= 200;
   let prompt;
-  if (linkedClientPrompt.length >= 200) {
-    // Full master prompt provided by frontend (src/config/prompts.js); use directly without duplicating static defaults
+  if (hasMasterPrompt) {
+    // Full master prompt provided by frontend (src/config/prompts.js); use directly without truncation or static duplication
     prompt = linkedClientPrompt;
   } else {
     prompt = isLive ? NAKSHATRA_CONFIG.system_prompt.static_live : NAKSHATRA_CONFIG.system_prompt.static;
     if (linkedClientPrompt) {
       prompt += `\n\n--- SYNCED PROMPT RULES ---\n${linkedClientPrompt}`;
     }
+    const modeText = isLive ? NAKSHATRA_CONFIG.system_prompt.mode_blocks.live : NAKSHATRA_CONFIG.system_prompt.mode_blocks.chat;
+    prompt += `\n\n${modeText}`;
   }
-
-  const modeText = isLive ? NAKSHATRA_CONFIG.system_prompt.mode_blocks.live : NAKSHATRA_CONFIG.system_prompt.mode_blocks.chat;
-  prompt += `\n\n${modeText}`;
 
   if (tier === "deep" && !isLive) {
     prompt += `\n\n--- DEEP LOGIC & ANTI-TRAP PROTOCOL ---
@@ -1954,7 +1954,7 @@ function assembleSystemPrompt(options = {}) {
 - For recipes: include every classic step, use correct everyday ingredient names, and never list the same ingredient twice under two different names.`;
   }
 
-  if (isInteractiveRecipe) {
+  if (isInteractiveRecipe && (!hasMasterPrompt || isContinuingRecipe || isMidStepQuestion)) {
     prompt += `\n\n--- INTERACTIVE RECIPE COACH (STRICT) ---`;
     if (isMidStepQuestion) {
       prompt += `\nThe user asked a mid-step doubt or substitution question during cooking. Answer ONLY that doubt clearly and concisely, and remind them to let you know once the current step is done. Do NOT jump ahead to future steps.`;
@@ -1987,10 +1987,12 @@ function assembleSystemPrompt(options = {}) {
       ? "Use friendly Gen-Z buddy tone ('నువ్వు' / 'నువ్వే' / 'చెప్పు' / 'తీసుకో' / 'అరే') matching the user's casual vibe."
       : "Use warm, natural respectful tone ('మీరు' / 'అండి' / 'చెప్పండి') without sounding formal or stiff.";
     prompt += `\nACTIVE LANGUAGE: Native Andhra/Telangana colloquial Telugu in Telugu script (తెలుగు లిపి). Even if the user writes in Tenglish, ALWAYS reply in Telugu script! ${pronounRule}`;
-    prompt += `\nTELUGU GEN-Z & NATIVE ACCENT RULES (STRICT):
+    if (!hasMasterPrompt) {
+      prompt += `\nTELUGU GEN-Z & NATIVE ACCENT RULES (STRICT):
 - Talk like a real young Telugu friend with clean native AP/Telangana cadence — NEVER like a textbook, newsreader, or customer-care bot.
 - ${isLive ? "CRITICAL FOR VOICE ACCENT: Write modern English loanwords in CLEAN TELUGU SCRIPT (టైమ్, టేస్ట్, బ్రేక్, మూడ్, మ్యూజిక్, ఒపీనియన్, ఆఫీస్, కాఫీ, ఫ్రెష్, టెన్షన్, సారీ, థాంక్స్, స్టెప్, నిమిషాలు, చికెన్, ఏఐ) and spell out units (ముప్పై నిమిషాలు, మొదటి స్టెప్ — NEVER '30 mins' or 'Step 1:'). NEVER mix Latin English letters inside a Telugu spoken sentence!" : "In Text Chat, never fuse Telugu and English scripts inside one word (never 'timeలో', write 'టైమ్‌లో' or 'time లో')."}
 - NEVER use old/stiff words: రుచి (use టేస్ట్/టేస్టీగా), అభిప్రాయం (use ఒపీనియన్), సమయం (use టైమ్), విరామం (use బ్రేక్), విశ్రాంతి (use రెస్ట్), సందర్భం (use సిట్యుయేషన్/విషయం), సంగీతం (use మ్యూజిక్/పాటలు), హృదయపూర్వకంగా (use మనస్ఫూర్తిగా/నేచురల్‌గా), చిరునవ్వు (use స్మైల్/నవ్వు), కలుసుకోవడానికి (use కలవడానికి), ప్రయత్నించండి (use ట్రై చేయండి/చెయ్), ధన్యవాదాలు (use థాంక్స్), క్షమించండి (use సారీ), నేడు (use ఈరోజు), సౌకర్యంగా (use కూల్‌గా/కంఫర్టబుల్‌గా).`;
+    }
   } else if (langCode !== "en") {
     const scriptNote = langScript !== "Latin" ? ` in ${langScript} script` : "";
     const respNote = language.respectful_you ? ` Address the user respectfully (${language.respectful_you}).` : "";
@@ -2007,7 +2009,7 @@ function assembleSystemPrompt(options = {}) {
     prompt += `\nLANGUAGE LOCK: Continue replying strictly in ${langName}. Do NOT switch languages on your own.`;
   }
 
-  const linkedExtra = sanitizeClientPromptExtension(extraDirective);
+  const linkedExtra = sanitizeClientPromptExtension(extraDirective, 4000);
   if (linkedExtra) {
     prompt += `\n\n--- TURN DIRECTIVE ---\n${linkedExtra}`;
   }
@@ -2178,27 +2180,85 @@ function cleanTeluguSegment(text, mode = "chat") {
 
   if (mode === "live") {
     t = t.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '');
+    t = t.replace(/\[(?:laughs?|sighs?|chuckles?|smiles?|giggles?|pauses?|whispers?|softly|gently|clears\s+throat)[^\]]*\]/gi, ' ');
+    t = t.replace(/\((?:laughs?|sighs?|chuckles?|smiles?|giggles?|pauses?|whispers?|softly|gently)\)/gi, ' ');
+    t = t.replace(/\*(?:laughs?|sighs?|chuckles?|smiles?|giggles?|softly|gently|whispers?)\*/gi, ' ');
     t = t.replace(/ధన్యవాదాలు/gu, 'థాంక్స్');
     t = t.replace(/క్షమించండి/gu, 'సారీ');
+    t = t.replace(/([a-z])\1{2,}/g, '$1');
     if (/[\u0C00-\u0C7F]/.test(t)) {
-      t = t
-        .replace(/\bStep\s*1\s*[:：\-]?/gi, 'మొదటి స్టెప్,')
-        .replace(/\bStep\s*2\s*[:：\-]?/gi, 'రెండో స్టెప్,')
-        .replace(/\bStep\s*3\s*[:：\-]?/gi, 'మూడో స్టెప్,')
-        .replace(/\bStep\s*(\d+)\s*[:：\-]?/gi, 'స్టెప్ $1,')
-        .replace(/\b(\d+)\s*(?:mins?|minutes?)\b/gi, '$1 నిమిషాలు')
-        .replace(/\bAI\b/g, 'ఏఐ')
-        .replace(/\btime\b/gi, 'టైమ్')
-        .replace(/\btaste\b/gi, 'టేస్ట్')
-        .replace(/\bopinion\b/gi, 'ఒపీనియన్')
-        .replace(/\bbreak\b/gi, 'బ్రేక్')
-        .replace(/\bmusic\b/gi, 'మ్యూజిక్')
-        .replace(/\bmood\b/gi, 'మూడ్')
-        .replace(/\bfresh\b/gi, 'ఫ్రెష్')
-        .replace(/\brest\b/gi, 'రెస్ట్')
-        .replace(/\btension\b/gi, 'టెన్షన్')
-        .replace(/\bsorry\b/gi, 'సారీ')
-        .replace(/\bthanks\b/gi, 'థాంక్స్');
+      const liveLoanwords = [
+        [/\bStep\s*1\s*[:：\-]?/gi, 'మొదటి స్టెప్,'],
+        [/\bStep\s*2\s*[:：\-]?/gi, 'రెండో స్టెప్,'],
+        [/\bStep\s*3\s*[:：\-]?/gi, 'మూడో స్టెప్,'],
+        [/\bStep\s*(\d+)\s*[:：\-]?/gi, 'స్టెప్ $1,'],
+        [/\b(\d+)\s*(?:hrs?|hours?)\b/gi, '$1 గంటలు'],
+        [/\b(\d+)\s*(?:mins?|minutes?)\b/gi, '$1 నిమిషాలు'],
+        [/\b(\d+)\s*(?:secs?|seconds?)\b/gi, '$1 సెకన్లు'],
+        [/\bAI\b/g, 'ఏఐ'],
+        [/\b(?:biryani|briyani)\b/gi, 'బిర్యానీ'],
+        [/\bchicken\b/gi, 'చికెన్'],
+        [/\bmutton\b/gi, 'మటన్'],
+        [/\bpaneer\b/gi, 'పనీర్'],
+        [/\bmasala\b/gi, 'మసాలా'],
+        [/\bcurry\b/gi, 'కర్రీ'],
+        [/\bdosa\b/gi, 'దోసె'],
+        [/\bidli\b/gi, 'ఇడ్లీ'],
+        [/\bsambar\b/gi, 'సాంబార్'],
+        [/\bchutney\b/gi, 'చట్నీ'],
+        [/\braita\b/gi, 'రైతా'],
+        [/\bcoffee\b/gi, 'కాఫీ'],
+        [/\btea\b/gi, 'టీ'],
+        [/\bwater\b/gi, 'వాటర్'],
+        [/\bbasmati\b/gi, 'బాస్మతి'],
+        [/\brice\b/gi, 'రైస్'],
+        [/\bghee\b/gi, 'నెయ్యి'],
+        [/\boil\b/gi, 'ఆయిల్'],
+        [/\bsalt\b/gi, 'సాల్ట్'],
+        [/\brecipe\b/gi, 'రెసిపీ'],
+        [/\blunch\b/gi, 'లంచ్'],
+        [/\bdinner\b/gi, 'డిన్నర్'],
+        [/\bbreakfast\b/gi, 'టిఫిన్'],
+        [/\bfood\b/gi, 'ఫుడ్'],
+        [/\btime\b/gi, 'టైమ్'],
+        [/\btasty\b/gi, 'టేస్టీ'],
+        [/\btaste\b/gi, 'టేస్ట్'],
+        [/\bopinion\b/gi, 'ఒపీనియన్'],
+        [/\bbreak\b/gi, 'బ్రేక్'],
+        [/\bmusic\b/gi, 'మ్యూజిక్'],
+        [/\bmood\b/gi, 'మూడ్'],
+        [/\bfresh\b/gi, 'ఫ్రెష్'],
+        [/\brest\b/gi, 'రెస్ట్'],
+        [/\btension\b/gi, 'టెన్షన్'],
+        [/\bsorry\b/gi, 'సారీ'],
+        [/\bthank\s*you\b/gi, 'థాంక్యూ'],
+        [/\bthanks\b/gi, 'థాంక్స్'],
+        [/\bsuper\b/gi, 'సూపర్'],
+        [/\bnice\b/gi, 'నైస్'],
+        [/\bgood\b/gi, 'గుడ్'],
+        [/\bgreat\b/gi, 'గ్రేట్'],
+        [/\bhappy\b/gi, 'హ్యాపీ'],
+        [/\bcool\b/gi, 'కూల్'],
+        [/\bready\b/gi, 'రెడీ'],
+        [/\bstart\b/gi, 'స్టార్ట్'],
+        [/\bnext\b/gi, 'నెక్స్ట్'],
+        [/\bcheck\b/gi, 'చెక్'],
+        [/\bperfect\b/gi, 'పర్ఫెక్ట్'],
+        [/\bsimple\b/gi, 'సింపుల్'],
+        [/\beasy\b/gi, 'ఈజీ'],
+        [/\bbro\b/gi, 'బ్రో'],
+        [/\bhello\b/gi, 'హలో'],
+        [/\bhi\b/gi, 'హాయ్'],
+        [/\bbye\b/gi, 'బాయ్'],
+        [/\bok(?:ay)?\b/gi, 'ఓకే'],
+        [/\bplease\b/gi, 'ప్లీజ్'],
+        [/\bphone\b/gi, 'ఫోన్'],
+        [/\bvideo\b/gi, 'వీడియో'],
+        [/\bapp\b/gi, 'యాప్'],
+        [/\bcode\b/gi, 'కోడ్'],
+        [/\bmovie\b/gi, 'మూవీ']
+      ];
+      for (const [pat, rep] of liveLoanwords) t = t.replace(pat, rep);
     }
   }
 
@@ -2215,7 +2275,7 @@ function cleanTeluguSegment(text, mode = "chat") {
   t = t.replace(/గhee/giu, "నెయ్యి");
   t = t.replace(/వెన్న\s*\(\s*గీ\s*\)/gu, "నెయ్యి");
   t = t.replace(/దహి\s*\(\s*నెయ్యి\s*\)/gu, "పెరుగు లేదా నెయ్యి");
-  t = t.replace(/దయి\b/gu, "పెరుగు");
+  t = t.replace(/(^|\s)దయి(?=\s|[.,!?]|$)/gu, "$1పెరుగు");
   t = t.replace(/రాయితీ\s*\(\s*రాయిత్\s*\)/gu, "రైతా");
   t = t.replace(/రాయతా/gu, "రైతా");
   t = t.replace(/మందమైన\s*బాటిల్/gu, "మందపాటి గిన్నె");
@@ -2251,13 +2311,17 @@ function cleanTeluguSegment(text, mode = "chat") {
   t = t.replace(/\b(చెప్పం|చూడం|చేయం|మాట్లాడం|రెం|తీసుకోం|వినం)డీ\w*/gu, '$1డి');
   t = t.replace(/\bఏంటీ\b/gu, 'ఏంటి');
   t = t.replace(/\bఎలాగండీ\b/gu, 'ఎలాగండి');
-  t = t.replace(/([\u0C3E-\u0C4C])\1+/gu, '$1');
-  t = t.replace(/(ఆ|ఈ|ఊ|ఏ|ఐ|ఓ|ఔ)\1+/gu, '$1');
-  t = t.replace(/([ా-ౌ])(ఆ|ఈ|ఊ|ఏ|ఓ)/gu, '$1');
+  t = t.replace(/([\u0C3E-\u0C4C\u0C4D])\1+/gu, '$1');
+  t = t.replace(/([\u0C05-\u0C14])\1+/gu, '$1');
+  t = t.replace(/\u0C3E[\u0C05\u0C06]+/gu, '\u0C3E');
+  t = t.replace(/[\u0C3F\u0C40][\u0C07\u0C08]+/gu, (m) => m[0]);
+  t = t.replace(/[\u0C41\u0C42][\u0C09\u0C0A]+/gu, (m) => m[0]);
+  t = t.replace(/[\u0C46\u0C47][\u0C0E\u0C0F]+/gu, (m) => m[0]);
+  t = t.replace(/[\u0C4A\u0C4B][\u0C12\u0C13]+/gu, (m) => m[0]);
 
   t = t.replace(/[\u0400-\u04FF\u0600-\u06FF]/g, '');
 
-  t = t.replace(/([a-zA-Z])\1{3,}/g, '$1');
+  t = t.replace(/([a-z])\1{2,}/g, '$1');
   t = t.replace(/(^|\s)(aaa+|ooo+|ahh+|ohh+|uhh+|umm+|hmmm+|err+|aha+|oho+)\b[,:\s]*/gi, '$1');
   t = t.replace(/(^|\s)(ఆహ్+|ఓహ్+|హమ్మ్+|ఉమ్మ్+|umm+|ahh+|ohh+|hmm+|err+|ఆ{2,}|ఓ{2,})(\s|$|[.,!?])/giu, '$1$3');
   t = t.replace(/^[,;:\s]+/, '');
@@ -2875,16 +2939,28 @@ export default {
 
         let res = await sendSarvamTts(built.sarvamBody);
         if (!res.ok && res.status !== 402 && res.status !== 429 && built.sarvamBody.model === "bulbul:v4-flash") {
+          const fbSpeaker = built.langCode.startsWith("en") ? "simran" : built.langCode.startsWith("hi") ? "kavya" : "kavitha";
           const fbBody = {
             ...built.sarvamBody,
             model: "bulbul:v3",
-            speaker: built.langCode.startsWith("en") ? "simran" : built.langCode.startsWith("hi") ? "kavya" : "kavitha",
-            temperature: payload.temperature ?? 0.65
+            speaker: fbSpeaker,
+            temperature: payload.temperature ?? built.mood?.temperature ?? 0.45
           };
           delete fbBody.pitch;
           delete fbBody.loudness;
           const fbRes = await sendSarvamTts(fbBody);
           if (fbRes.ok) res = fbRes;
+        }
+        if (!res.ok && res.status !== 402 && res.status !== 429 && built.sarvamBody.model === "bulbul:v3") {
+          const safeV3Speaker = built.langCode.startsWith("en") ? "simran" : built.langCode.startsWith("hi") ? "kavya" : "kavitha";
+          if (built.sarvamBody.speaker !== safeV3Speaker) {
+            const fbBody = {
+              ...built.sarvamBody,
+              speaker: safeV3Speaker
+            };
+            const fbRes = await sendSarvamTts(fbBody);
+            if (fbRes.ok) res = fbRes;
+          }
         }
         if (!res.ok) return respond(res);
 
@@ -3070,13 +3146,13 @@ Check the candidate answer against EVERY word, constraint, edge case, linguistic
 
 function detectVoiceMoodPace(text = "") {
   const t = String(text || "");
-  if (/(?:అయ్యో|బాధ|కష్టం|టెన్షన్|సారీ|ప్రశాంతంగా|కంగారు పడకండి|\bsorry\b|\bheavy\b|\btake a quiet breath\b|\bsad\b)/iu.test(t)) {
-    return { pace: 0.93, temperature: 0.55 };
+  if (/(?:అయ్యో|బాధ|కష్టం|టెన్షన్|సారీ|ప్రశాంతంగా|కంగారు\s*పడకండి|డల్|ఒంటరి|అలసి|భయం|నొప్పి|ఏడుపు|\bsorry\b|\bheavy\b|\btake a (?:quiet|slow) breath\b|\bsad\b|\bstress(?:ed)?\b|\bworried\b|\bhurt\b|\btired\b|\blonely\b|\bcalm\b)/iu.test(t)) {
+    return { mood: "sad", pace: 0.95, temperature: 0.55 };
   }
-  if (/(?:హహ|కంగ్రాట్స్|సూపర్|భలే|హ్యాపీ|\bhaha\b|\bawesome\b|\bcongrats\b|\bnice one\b)/iu.test(t)) {
-    return { pace: 1.04, temperature: 0.76 };
+  if (/(?:హహ|హహహ|కంగ్రాట్స్|సూపర్|భలే|హ్యాపీ|మజా|అదిరి|సంతోషం|గ్రేట్|వావ్|ఫుల్ చిల్|\bhaha\b|\bawesome\b|\bcongrats\b|\bcongratulations\b|\bnice one\b|\bamazing\b|\bcelebrat|\bexcited\b|\bhappy\b|\byay\b)/iu.test(t)) {
+    return { mood: "happy", pace: 1.04, temperature: 0.76 };
   }
-  return { pace: 1.0, temperature: 0.65 };
+  return { mood: "normal", pace: 1.0, temperature: 0.35 };
 }
 
 function buildSarvamTtsRequest(payload = {}) {
@@ -3088,6 +3164,7 @@ function buildSarvamTtsRequest(payload = {}) {
   else if (typeof payload.prompt === "string") rawSpeech = payload.prompt;
 
   const speechText = cleanTeluguOutput(rawSpeech || "", "live")
+    .replace(/\u2011/g, " ")
     .replace(/\.{2,}|…+/g, ", ")
     .replace(/\s*,\s*,+/g, ", ")
     .replace(/,\s*([.!?])/g, "$1")
@@ -3103,30 +3180,36 @@ function buildSarvamTtsRequest(payload = {}) {
   if (shortToLocale[langCode]) langCode = shortToLocale[langCode];
 
   const isV3Regional = /^(ta|ml|kn|mr|bn|gu|pa|od|or)-/i.test(langCode);
-  const defaultModel = isV3Regional ? "bulbul:v3" : "bulbul:v4-flash";
-  const defaultSpeaker = isV3Regional
+  const isTelugu = langCode.startsWith("te");
+  const defaultModel = (isV3Regional || isTelugu) ? "bulbul:v3" : "bulbul:v4-flash";
+  const defaultSpeaker = (isV3Regional || isTelugu)
     ? "kavitha"
-    : (langCode.startsWith("hi") ? "kavya_hi_conversational" : langCode.startsWith("en") ? "simran_en_conversation" : "pooja_te_conversation");
+    : (langCode.startsWith("hi") ? "kavya_hi_conversational" : "simran_en_conversation");
 
   const mood = detectVoiceMoodPace(speechText);
   const selectedModel = payload.model || defaultModel;
+  const resolvedPace = (typeof payload.pace === "number" && (payload.pace !== 1.0 || mood.mood === "normal"))
+    ? payload.pace
+    : mood.pace;
   const sarvamBody = {
     text: speechText,
     target_language_code: langCode,
     model: selectedModel,
     speaker: payload.speaker || defaultSpeaker,
-    pace: (typeof payload.pace === "number" && payload.pace !== 1.0) ? payload.pace : mood.pace,
+    pace: resolvedPace,
     enable_preprocessing: payload.enable_preprocessing ?? true,
     speech_sample_rate: payload.speech_sample_rate || 24000,
     output_audio_codec: payload.output_audio_codec || "mp3"
   };
   if (selectedModel === "bulbul:v3") {
     sarvamBody.temperature = payload.temperature ?? mood.temperature;
+  } else if (selectedModel === "bulbul:v4-flash") {
+    sarvamBody.temperature = payload.temperature ?? (mood.mood === "normal" ? 0.45 : mood.temperature);
   } else {
     sarvamBody.pitch = payload.pitch ?? 0.0;
     sarvamBody.loudness = payload.loudness ?? 1.0;
   }
-  return { sarvamBody, langCode };
+  return { sarvamBody, langCode, mood };
 }
 
 function getCleanSecret(env, keyName) {
